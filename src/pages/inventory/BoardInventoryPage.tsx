@@ -214,15 +214,21 @@ export default function BoardInventoryPage() {
     return pages;
   };
 
-  // Delete Board SKU
+  // Delete Board SKU permanently
   const handleDeleteBoard = async (id: string, designNo: string) => {
-    if (!window.confirm(`Are you sure you want to remove Board SKU ${designNo}?`)) return;
+    if (!window.confirm(`Are you sure you want to permanently remove Board SKU ${designNo}? This action cannot be undone.`)) return;
     try {
+      // Optimistic instant UI removal
+      setBoards((prev) => prev.filter((b) => b.id !== id));
+      setTotalRecords((prev) => Math.max(0, prev - 1));
+
       await boardInventoryApi.delete(id);
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
       loadData();
+      loadAnalytics();
     } catch (err: any) {
       alert(err.response?.data?.message || err.message || 'Failed to delete board');
+      loadData();
     }
   };
 

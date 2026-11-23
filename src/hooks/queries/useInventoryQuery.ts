@@ -21,8 +21,7 @@ export function useBoardInventoryList(params: Record<string, any> = {}) {
         totalPages: (data?.totalPages || 1) as number,
       };
     },
-    staleTime: 3 * 60 * 1000,
-    placeholderData: (previousData) => previousData,
+    staleTime: 5 * 1000,
   });
 }
 
@@ -60,8 +59,7 @@ export function useHardwareInventoryList(params: Record<string, any> = {}) {
         totalPages: (data?.totalPages || 1) as number,
       };
     },
-    staleTime: 3 * 60 * 1000,
-    placeholderData: (previousData) => previousData,
+    staleTime: 5 * 1000,
   });
 }
 

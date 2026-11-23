@@ -340,11 +340,17 @@ export default function HardwareInventoryPage() {
       return;
     }
     try {
+      // Optimistic instant UI removal
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      setTotalRecords((prev) => Math.max(0, prev - 1));
+
       await hardwareInventoryApi.delete(id);
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
       loadData();
+      loadAnalytics();
     } catch (err: any) {
       alert(err.message || 'Failed to delete hardware item');
+      loadData();
     }
   };
 

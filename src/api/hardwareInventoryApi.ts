@@ -502,49 +502,15 @@ class HardwareStore {
             .limit(200),
         ]);
 
-        // Process Items
+        // Process Items (Database is single source of truth — never resurrect missing/deleted items)
         if (itemsRes.status === 'fulfilled' && !itemsRes.value.error && Array.isArray(itemsRes.value.data)) {
           const dbItems = itemsRes.value.data.map(mapDbToItem).filter((i) => !isDummyHardwareItem(i));
-          const localItems = this.getStorage<HardwareInventoryItem[]>(ITEMS_STORAGE_KEY, []).filter((i) => !isDummyHardwareItem(i));
-
-          const dbItemIds = new Set(dbItems.map((i) => i.id));
-          const dbSkus = new Set(dbItems.map((i) => (i.sku || '').toUpperCase()));
-          const unsyncedItems = localItems.filter(
-            (i) => !dbItemIds.has(i.id) && !dbSkus.has((i.sku || '').toUpperCase())
-          );
-          if (unsyncedItems.length > 0 && unsyncedItems.length <= 50) {
-            // Batch upsert unsynced items in a single request instead of sequential loop
-            try {
-              await supabase.from('hardware_inventory_items').upsert(unsyncedItems.map(mapItemToDb), { onConflict: 'sku' });
-              unsyncedItems.forEach((item) => dbItems.unshift(item));
-            } catch (upsertErr) {
-              console.warn('[HardwareStore] Batch item sync notice:', upsertErr);
-            }
-          }
-
           this.setStorage(ITEMS_STORAGE_KEY, dbItems);
         }
 
-        // Process Movements
+        // Process Movements (Database is single source of truth)
         if (movRes.status === 'fulfilled' && !movRes.value.error && Array.isArray(movRes.value.data)) {
           const dbMovs = movRes.value.data.map(mapDbToMovement);
-          const localMovs = this.getStorage<HardwareStockMovement[]>(MOVEMENTS_STORAGE_KEY, []);
-
-          const dbMovIds = new Set(dbMovs.map((m) => m.id));
-          const dbMovNums = new Set(dbMovs.map((m) => m.movementNumber));
-          const unsyncedMovs = localMovs.filter(
-            (m) => !dbMovIds.has(m.id) && !dbMovNums.has(m.movementNumber)
-          );
-          if (unsyncedMovs.length > 0 && unsyncedMovs.length <= 50) {
-            // Batch upsert unsynced movements in a single request instead of sequential loop
-            try {
-              await supabase.from('hardware_stock_movements').upsert(unsyncedMovs.map(mapMovementToDb), { onConflict: 'movement_number' });
-              unsyncedMovs.forEach((mov) => dbMovs.unshift(mov));
-            } catch (upsertErr) {
-              console.warn('[HardwareStore] Batch movement sync notice:', upsertErr);
-            }
-          }
-
           this.setStorage(MOVEMENTS_STORAGE_KEY, dbMovs);
         }
 
@@ -554,22 +520,9 @@ class HardwareStore {
           this.setStorage(BRANCHES_STORAGE_KEY, dbBranches);
         }
 
-        // Process Vendors
+        // Process Vendors (Database is single source of truth)
         if (vendRes.status === 'fulfilled' && !vendRes.value.error && Array.isArray(vendRes.value.data)) {
           const dbVendors = vendRes.value.data.map(mapDbToVendor).filter((v) => !isDummyHardwareVendor(v));
-          const localVendors = this.getStorage<HardwareVendor[]>(VENDORS_STORAGE_KEY, []).filter((v) => !isDummyHardwareVendor(v));
-
-          const dbVendorIds = new Set(dbVendors.map((v) => v.id));
-          const unsyncedVendors = localVendors.filter((v) => !dbVendorIds.has(v.id));
-          if (unsyncedVendors.length > 0 && unsyncedVendors.length <= 50) {
-            try {
-              await supabase.from('hardware_vendors').upsert(unsyncedVendors.map(mapVendorToDb), { onConflict: 'id' });
-              unsyncedVendors.forEach((v) => dbVendors.unshift(v));
-            } catch (vendErr) {
-              console.warn('[HardwareStore] Batch vendor sync notice:', vendErr);
-            }
-          }
-
           this.setStorage(VENDORS_STORAGE_KEY, dbVendors);
         }
 
@@ -613,6 +566,7 @@ class HardwareStore {
 
   async deleteItem(id: string): Promise<void> {
     try {
+      await supabase.from('hardware_stock_movements').delete().eq('hardware_item_id', id);
       await supabase.from('hardware_inventory_items').delete().eq('id', id);
     } catch (err) {
       console.warn('[HardwareStore] Failed to delete item from DB:', err);
@@ -988,25 +942,23 @@ export const hardwareInventoryApi = {
   },
 
   delete: async (id: string): Promise<{ data: ApiResponse<{ success: boolean }> }> => {
+    // 1. Delete from backend API
     try {
-      const res = await apiClient.delete<ApiResponse<{ success: boolean }>>(`/inventory/hardware/${id}`);
-      if (res.data?.success) {
-        let items = store.getItems();
-        items = items.filter((i) => i.id !== id);
-        store.saveItems(items);
-        return { data: res.data };
-      }
+      await apiClient.delete<ApiResponse<{ success: boolean }>>(`/inventory/hardware/${id}`);
     } catch (apiErr: any) {
       const serverMessage = apiErr?.response?.data?.message;
       if (apiErr?.response?.status && apiErr.response.status >= 400 && apiErr.response.status < 500) {
-        throw new Error(serverMessage || 'Failed to delete hardware item');
+        console.warn('[hardwareInventoryApi] Backend delete returned status:', apiErr.response.status, serverMessage);
       }
     }
 
+    // 2. Explicitly delete directly from Supabase so both API & direct DB paths are purged
+    await store.deleteItem(id);
+
+    // 3. Purge permanently from client store & localStorage
     let items = store.getItems();
     items = items.filter((i) => i.id !== id);
     store.saveItems(items);
-    store.deleteItem(id);
 
     return {
       data: {
@@ -1796,14 +1748,14 @@ export const hardwareInventoryApi = {
 
   deleteVendor: async (id: string): Promise<{ data: ApiResponse<{ success: boolean }> }> => {
     try {
-      const res = await apiClient.delete<ApiResponse<{ success: boolean }>>(`/inventory/hardware/vendors/${id}`);
-      if (res.data?.success) return { data: res.data };
+      await apiClient.delete<ApiResponse<{ success: boolean }>>(`/inventory/hardware/vendors/${id}`);
     } catch {}
+
+    await store.deleteVendor(id);
 
     let vendors = store.getVendors();
     vendors = vendors.filter((v) => v.id !== id);
     store.saveVendors(vendors);
-    store.deleteVendor(id);
 
     return {
       data: {

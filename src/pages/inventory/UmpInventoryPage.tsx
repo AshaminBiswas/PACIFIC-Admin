@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
 import { boardInventoryApi } from '../../api/boardInventoryApi';
+import { queryClient, queryKeys } from '../../lib/queryClient';
 import type {
   BoardInventoryItem,
   BoardSupplier,
@@ -198,12 +199,16 @@ export default function UmpInventoryPage() {
   };
 
   const handleDeleteBoard = async (id: string, designNo: string) => {
-    if (!window.confirm(`Are you sure you want to remove UMP Partition SKU ${designNo}?`)) return;
+    if (!window.confirm(`Are you sure you want to permanently remove UMP Partition SKU ${designNo}? This action cannot be undone.`)) return;
     try {
+      setBoards((prev) => prev.filter((b) => b.id !== id));
+      setTotalRecords((prev) => Math.max(0, prev - 1));
       await boardInventoryApi.delete(id);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
       loadData();
     } catch (err: any) {
       alert(err.response?.data?.message || err.message || 'Failed to delete UMP partition SKU');
+      loadData();
     }
   };
 
