@@ -3076,6 +3076,8 @@ export interface HardwareIssueInput {
   hardwareItemId: string;
   quantity: number;
   warehouse: string;
+  movementDate?: string;
+  issueDate?: string;
   issueReference?: string;
   issuedToPerson?: string;
   notes?: string;

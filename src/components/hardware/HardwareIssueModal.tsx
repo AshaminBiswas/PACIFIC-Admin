@@ -35,6 +35,7 @@ export default function HardwareIssueModal({
 }: HardwareIssueModalProps) {
   const [selectedItemId, setSelectedItemId] = useState<string>('');
   const [warehouse, setWarehouse] = useState<string>('DELHI');
+  const [issueDate, setIssueDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [quantity, setQuantity] = useState<string | number>('');
   const [issueReference, setIssueReference] = useState<string>('');
   const [issuedToPerson, setIssuedToPerson] = useState<string>('');
@@ -46,6 +47,7 @@ export default function HardwareIssueModal({
   useEffect(() => {
     if (isOpen) {
       setError(null);
+      setIssueDate(new Date().toISOString().split('T')[0]);
       if (preselectedItem) {
         setSelectedItemId(preselectedItem.id);
         setWarehouse(preselectedItem.warehouse);
@@ -94,6 +96,8 @@ export default function HardwareIssueModal({
         hardwareItemId: selectedItemId,
         quantity: qtyNum,
         warehouse,
+        movementDate: issueDate,
+        issueDate: issueDate,
         issueReference: issueReference.trim() || undefined,
         issuedToPerson: issuedToPerson.trim() || undefined,
         notes: notes.trim() || undefined,
@@ -203,8 +207,8 @@ export default function HardwareIssueModal({
             )}
           </div>
 
-          {/* 2. Warehouse & Quantity */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* 2. Warehouse, Date & Quantity */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">
                 Issuing Branch / Warehouse <span className="text-red-400">*</span>
@@ -220,6 +224,19 @@ export default function HardwareIssueModal({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">
+                Issue Date <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="date"
+                required
+                value={issueDate}
+                onChange={(e) => setIssueDate(e.target.value)}
+                className="w-full px-3 py-2.5 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+              />
             </div>
 
             <div>

@@ -22,6 +22,7 @@ interface IssueItem {
 }
 
 interface HardwareIssueFormData {
+  date: string;
   companyProfileId: string;
   customerId: string;
   orderId: string;
@@ -33,6 +34,7 @@ interface HardwareIssueFormData {
 }
 
 const INITIAL_FORM_DATA: HardwareIssueFormData = {
+  date: new Date().toISOString().split('T')[0],
   companyProfileId: '',
   customerId: '',
   orderId: '',
@@ -218,6 +220,7 @@ export default function CreateHardwareIssuePage() {
       setIsSubmitting(true);
       const payload = {
         ...formData,
+        date: formData.date || new Date().toISOString().split('T')[0],
         companyProfileId: formData.companyProfileId || companies[0]?.id || undefined,
       };
       await hardwareIssueApi.createIssue(payload);
@@ -273,7 +276,16 @@ export default function CreateHardwareIssuePage() {
       <div className="bg-[#121226] border border-white/5 rounded-2xl p-5 sm:p-6 space-y-6">
         <h3 className="text-sm font-bold text-white border-b border-white/10 pb-2 mb-4">Customer & Project Details</h3>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-gray-300 mb-1.5">Issue Date *</label>
+            <input
+              type="date"
+              value={formData.date || new Date().toISOString().split('T')[0]}
+              onChange={(e) => updateForm('date', e.target.value)}
+              className="w-full bg-[#0a0a1a] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#7FB706]"
+            />
+          </div>
           <div>
             <label className="block text-xs font-semibold text-gray-300 mb-1.5">Customer *</label>
             <select
@@ -320,7 +332,7 @@ export default function CreateHardwareIssuePage() {
             />
           </div>
           
-          <div className="sm:col-span-2">
+          <div className="sm:col-span-3">
             <label className="block text-xs font-semibold text-gray-300 mb-1.5">Buyer Address</label>
             <textarea
               rows={2}

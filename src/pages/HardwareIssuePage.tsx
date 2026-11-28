@@ -159,6 +159,7 @@ export default function HardwareIssuePage() {
   const handleStartEditIssue = (hi: HardwareIssueList) => {
     setEditingIssue(hi);
     setEditIssueForm({
+      date: hi.date ? new Date(hi.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
       buyerName: hi.buyerName || '',
       buyerAddress: hi.buyerAddress || '',
       projectName: hi.projectName || '',
@@ -857,7 +858,16 @@ export default function HardwareIssuePage() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-300 mb-1">Issue Date *</label>
+                  <input
+                    type="date"
+                    value={editIssueForm.date || ''}
+                    onChange={(e) => setEditIssueForm({ ...editIssueForm, date: e.target.value })}
+                    className="w-full bg-[#0a0a1a] border border-white/10 rounded-xl p-2.5 text-white"
+                  />
+                </div>
                 <div>
                   <label className="block font-semibold text-gray-300 mb-1">Buyer / Consignee Name *</label>
                   <input
