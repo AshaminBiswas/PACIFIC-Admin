@@ -19,7 +19,7 @@ import ModelImageField from '../components/quotations/ModelImageField';
 import { CustomQuotationItemCard } from '../components/common/CustomQuotationItemCard';
 import type { ProductCatalogModel, CompanyProfile, QuotationScope, QuotationType } from '../types/admin';
 import { scopeToType, typeToScope } from '../types/admin';
-import { calculateGstSplit, isRestroomCubicleItem } from '../utils/tax';
+import { calculateGstSplit, isRestroomCubicleItem, isHardwareItem, isLockerItem } from '../utils/tax';
 import { uploadToImageKit } from '../lib/imagekit';
 import {
   INSTALLATION_OPTIONS,
@@ -340,16 +340,10 @@ export default function EditSalesQuotationPage() {
           drawingFileSize: q.drawingFileSize || 0,
           items: (q.items || []).map((it: any) => {
             const specs = (typeof it.customSpecsJson === 'object' ? it.customSpecsJson : {}) || {};
-            const isLocker = (specs.systemCategory === 'locker') || (it.systemCategory === 'locker') || (it.description && it.description.toLowerCase().includes('locker'));
+            const isHw = isHardwareItem(it, { quotationScope: loadedScope });
+            const isLocker = isLockerItem(it, { quotationScope: loadedScope });
             const defaultUnit = isLocker ? '4' : 'NOS';
             const unitVal = it.unit && (isLocker ? (/^\d+$/.test(String(it.unit).trim()) ? String(it.unit).trim() : '4') : it.unit);
-            const isHw = loadedScope === 'HARDWARE' ||
-              specs.systemCategory === 'hardware' ||
-              it.systemCategory === 'hardware' ||
-              it.hsnSac === '8302' ||
-              specs.hsnSac === '8302' ||
-              (['SET', 'PAIR', 'NOS', 'PCS', 'MTR', 'KG', 'PKT', 'LOT'].includes(String(it.unit || '').toUpperCase()) &&
-                (/stopper|channel|rail|hinge|lock|leg|handle|hook|bracket|screw|fastener|fitting/i.test(it.description || '') && !it.description?.toLowerCase().includes('cubicle')));
 
             const detectedCat = specs.systemCategory || it.systemCategory ||
               (isLocker ? 'locker' :
@@ -488,7 +482,7 @@ export default function EditSalesQuotationPage() {
 
   // Live totals (For lockers: row/tier x column x rate = basic amount)
   const basicPrice = form.items.reduce((s, it) => {
-    const isLocker = it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker'));
+    const isLocker = isLockerItem(it, form);
     const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
     return s + tierRows * (Number(it.quantity) || 0) * (Number(it.rate) || 0);
   }, 0);
@@ -1376,7 +1370,7 @@ export default function EditSalesQuotationPage() {
               finalDesc = `${it.customModelName} - ${finalDesc}`;
             }
           }
-          const isLocker = !isHw && (it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker')));
+          const isLocker = isLockerItem(it, form);
           const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
           const qty = Number(it.quantity);
           const rate = Number(it.rate);

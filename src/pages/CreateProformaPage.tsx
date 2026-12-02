@@ -43,7 +43,7 @@ import BranchSelector from '../components/common/BranchSelector';
 import HsnSelectInput from '../components/common/HsnSelectInput';
 import { CustomPiItemCard } from '../components/common/CustomPiItemCard';
 import type { BusinessParty, CompanyProfile, ProductCatalogModel, SalesQuotation } from '../types/admin';
-import { calculateGstSplit, isDelhiState, GST_STATE_CODE_MAP, isRestroomCubicleItem, formatStructuredAddress } from '../utils/tax';
+import { calculateGstSplit, isDelhiState, GST_STATE_CODE_MAP, isRestroomCubicleItem, isHardwareItem, isLockerItem, formatStructuredAddress } from '../utils/tax';
 import {
   type InstallationPricingMode,
   INSTALLATION_OPTIONS,
@@ -162,11 +162,7 @@ export function enrichPiItemForSubmission(it: CreateItem) {
     titleLine = modelTitle || baseDesc || (isBoard ? 'Compact Laminate Board' : 'Custom Item');
   }
 
-  const isHardware =
-    it.itemType === 'hardware' ||
-    it.systemCategory === 'hardware' ||
-    ['8302', '7610', '3925'].some((h) => String(it.hsnSac || '').startsWith(h)) ||
-    ['SET', 'PAIR'].includes(it.unit || '');
+  const isHardware = isHardwareItem(it);
 
   // Hardware items should NOT have internal metadata tags (Type: hardware | Category: hardware) appended!
   if (isHardware) {
@@ -235,7 +231,7 @@ export function enrichPiItemForSubmission(it: CreateItem) {
     desc = `${titleLine}\n(${specParts.join(' | ')})`;
   }
 
-  const isLocker = it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker'));
+  const isLocker = isLockerItem(it);
   const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
   const qty = Number(it.quantity) || 1;
   const rate = Number(it.rate) || 0;
@@ -1443,7 +1439,7 @@ export default function CreateProformaPage() {
 
   // Math Computations (For lockers: row/tier x column x rate = basic amount)
   const basicPrice = formData.items.reduce((sum, it) => {
-    const isLocker = it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker'));
+    const isLocker = isLockerItem(it, { piScope: formData.piScope, terms: formData.terms });
     const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
     return sum + tierRows * (Number(it.quantity) || 0) * (Number(it.rate) || 0);
   }, 0);

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trash2, Sparkles, ChevronDown, ChevronUp, Layers, Wrench, Shield, Check } from 'lucide-react';
 import HsnSelectInput from './HsnSelectInput';
 import { CUSTOM_ITEM_PRESETS, type CustomItemPreset } from './CustomItemPresets';
+import { isLockerItem } from '../../utils/tax';
 import type { CreateItem } from '../../pages/CreateProformaPage';
 
 interface CustomPiItemCardProps {
@@ -25,7 +26,7 @@ export const CustomPiItemCard: React.FC<CustomPiItemCardProps> = React.memo(({
     Boolean(item.boardType || item.boardThickness || item.boardColor || item.cubicleSize || item.overallHeight || item.hardwarePackage || item.doorSize || item.make)
   );
 
-  const isLocker = item.systemCategory === 'locker' || (item.description && item.description.toLowerCase().includes('locker'));
+  const isLocker = isLockerItem(item);
   const tierRows = isLocker ? (parseFloat(String(item.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
   const lineTotal = isLocker ? tierRows * (Number(item.quantity) || 0) * (Number(item.rate) || 0) : (Number(item.quantity) || 0) * (Number(item.rate) || 0);
 

@@ -39,9 +39,9 @@ import { hardwareIssueApi } from '../api/hardwareIssueApi';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import DocumentFlowTimeline from '../components/common/DocumentFlowTimeline';
 import type { SalesOrder, SalesOrderStatus } from '../types/admin';
-import { calculateGstSplit, isDelhiState } from '../utils/tax';
+import { calculateGstSplit, isDelhiState, isHardwareItem, isLockerItem } from '../utils/tax';
 
-function parseItemSpecs(item: any) {
+function parseItemSpecs(item: any, doc?: any) {
   let mainDesc = item.description || item.itemDescription || 'Pacific Restroom Cubicle Item';
   const specs: { label: string; value: string }[] = [];
 
@@ -60,15 +60,9 @@ function parseItemSpecs(item: any) {
 
   const specsJson = item.specsJson || item.customSpecsJson || {};
   const descLower = mainDesc.toLowerCase();
-  const isLocker = (
-    item.systemCategory === 'locker' ||
-    specsJson.systemCategory === 'locker' ||
-    descLower.includes('locker') ||
-    descLower.includes('tier') ||
-    String(item.unit || '').toLowerCase().includes('tier') ||
-    (/^\d+$/.test(String(item.unit || '').trim()) && !descLower.includes('cubicle'))
-  );
-  const isUrinal = !isLocker && (
+  const isHardware = isHardwareItem(item, doc);
+  const isLocker = isLockerItem(item, doc);
+  const isUrinal = !isHardware && !isLocker && (
     item.systemCategory === 'ump' ||
     descLower.includes('urinal') ||
     descLower.includes('ump') ||
@@ -116,7 +110,7 @@ function parseItemSpecs(item: any) {
     if (boardType) specs.push({ label: 'Board Type', value: boardType });
     if (boardThickness) specs.push({ label: 'Board Thickness', value: boardThickness });
     if (boardColor) specs.push({ label: 'Board Color', value: boardColor });
-  } else {
+  } else if (!isHardware) {
     if (boardType) specs.push({ label: 'Board Type', value: boardType });
     if (boardThickness) specs.push({ label: 'Board Thickness', value: boardThickness });
     if (boardColor) specs.push({ label: 'Board Color', value: boardColor });
@@ -142,7 +136,7 @@ function parseItemSpecs(item: any) {
     !hardwarePackage.toLowerCase().includes('wall clamps') &&
     !hardwarePackage.toLowerCase().includes('cantilever')
   ) {
-    specs.push({ label: 'Hardware Package', value: hardwarePackage });
+    specs.push({ label: isHardware ? 'Material / Specs' : 'Hardware Package', value: hardwarePackage });
   }
 
   // Always strip serialized spec parenthetical block from mainDesc
@@ -1075,7 +1069,7 @@ export default function SalesOrderDetailPage() {
                     const balance = Math.max(0, ordered - dispatched);
                     const rate = Number(it.rate || it.unitPrice || 0);
                     const amount = Number(it.amount || it.totalAmount || ordered * rate);
-                    const { mainDesc, specs } = parseItemSpecs(it);
+                    const { mainDesc, specs } = parseItemSpecs(it, order);
 
                     return (
                       <tr key={it.id || idx} className="hover:bg-white/[0.02] transition-colors">
@@ -1119,7 +1113,7 @@ export default function SalesOrderDetailPage() {
                 const balance = Math.max(0, ordered - dispatched);
                 const rate = Number(it.rate || it.unitPrice || 0);
                 const amount = Number(it.amount || it.totalAmount || ordered * rate);
-                const { mainDesc, specs } = parseItemSpecs(it);
+                const { mainDesc, specs } = parseItemSpecs(it, order);
 
                 return (
                   <div key={it.id || idx} className="p-4 space-y-2">

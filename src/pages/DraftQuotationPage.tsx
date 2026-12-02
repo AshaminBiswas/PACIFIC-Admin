@@ -21,7 +21,7 @@ import ModelImageField from '../components/quotations/ModelImageField';
 import { CustomQuotationItemCard } from '../components/common/CustomQuotationItemCard';
 import type { BusinessParty, CompanyProfile, ProductCatalogModel, QuotationScope, QuotationType } from '../types/admin';
 import { scopeToType } from '../types/admin';
-import { calculateGstSplit, isRestroomCubicleItem } from '../utils/tax';
+import { calculateGstSplit, isRestroomCubicleItem, isHardwareItem, isLockerItem } from '../utils/tax';
 import {
   INSTALLATION_OPTIONS,
   RATE_PRESETS,
@@ -1048,7 +1048,7 @@ export default function DraftQuotationPage() {
 
   // Live Math Computations (For lockers: row/tier x column x rate = basic amount)
   const basicPrice = form.items.reduce((sum, it) => {
-    const isLocker = it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker'));
+    const isLocker = isLockerItem(it, form);
     const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
     return sum + tierRows * (Number(it.quantity) || 0) * (Number(it.rate) || 0);
   }, 0);
@@ -1292,8 +1292,8 @@ export default function DraftQuotationPage() {
               finalDesc = `${it.customModelName} - ${finalDesc}`;
             }
           }
-          const isHw = form.quotationScope === 'HARDWARE' || it.systemCategory === 'hardware';
-          const isLocker = !isHw && (it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker')));
+          const isHw = isHardwareItem(it, form);
+          const isLocker = isLockerItem(it, form);
           const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
           const qty = Number(it.quantity);
           const rate = Number(it.rate);

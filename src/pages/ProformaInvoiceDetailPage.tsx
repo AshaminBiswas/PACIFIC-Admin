@@ -41,9 +41,9 @@ import type { ProformaInvoice, PIStatus, Payment } from '../types/admin';
 import DocumentFlowTimeline from '../components/common/DocumentFlowTimeline';
 import DocumentRevisionHistoryCard from '../components/common/DocumentRevisionHistoryCard';
 import { EditPaymentModal } from '../components/finance/EditPaymentModal';
-import { calculateGstSplit, isDelhiState } from '../utils/tax';
+import { calculateGstSplit, isDelhiState, isHardwareItem, isLockerItem } from '../utils/tax';
 
-function parseItemSpecs(item: any) {
+function parseItemSpecs(item: any, doc?: any) {
   let mainDesc = item.description || item.itemDescription || '—';
   const specs: { label: string; value: string }[] = [];
 
@@ -61,15 +61,9 @@ function parseItemSpecs(item: any) {
     .trim();
 
   const descLower = (item.description || '').toLowerCase();
-  const isLocker = (
-    item.systemCategory === 'locker' ||
-    item.customSpecsJson?.systemCategory === 'locker' ||
-    descLower.includes('locker') ||
-    descLower.includes('tier') ||
-    String(item.unit || '').toLowerCase().includes('tier') ||
-    (/^\d+$/.test(String(item.unit || '').trim()) && !descLower.includes('cubicle'))
-  );
-  const isUrinal = !isLocker && (
+  const isHardware = isHardwareItem(item, doc);
+  const isLocker = isLockerItem(item, doc);
+  const isUrinal = !isHardware && !isLocker && (
     item.systemCategory === 'ump' ||
     descLower.includes('urinal') ||
     descLower.includes('ump') ||
@@ -80,7 +74,7 @@ function parseItemSpecs(item: any) {
 
   // Direct properties
   const customModel = item.customModelName || item.modelName || item.customSpecsJson?.customModelName || item.product?.title;
-  if (customModel) specs.push({ label: 'Model / System', value: customModel });
+  if (!isHardware && customModel) specs.push({ label: 'Model / System', value: customModel });
 
   if (isLocker) {
     const tierRows = parseFloat(String(item.unit).replace(/[^0-9.]/g, '')) || 1;
@@ -114,7 +108,7 @@ function parseItemSpecs(item: any) {
     if (item.boardThickness) specs.push({ label: 'Thickness', value: item.boardThickness });
     else if (item.boardType) specs.push({ label: 'Board', value: item.boardType });
     if (item.boardColor) specs.push({ label: 'Color', value: item.boardColor });
-  } else {
+  } else if (!isHardware) {
     if (item.cubicleSize) specs.push({ label: sizeLabel, value: item.cubicleSize });
     if (item.boardColor) specs.push({ label: 'Color', value: item.boardColor });
     if (item.boardThickness) specs.push({ label: 'Thickness', value: item.boardThickness });
@@ -141,7 +135,7 @@ function parseItemSpecs(item: any) {
     !item.hardwarePackage.toLowerCase().includes('wall clamps') &&
     !item.hardwarePackage.toLowerCase().includes('cantilever')
   ) {
-    specs.push({ label: 'Hardware', value: item.hardwarePackage });
+    specs.push({ label: isHardware ? 'Material / Specs' : 'Hardware', value: item.hardwarePackage });
   }
 
   // Always strip serialized spec parenthetical block from mainDesc so it doesn't display raw string in title
@@ -1051,10 +1045,10 @@ export default function ProformaInvoiceDetailPage() {
                 pi.items.map((it, idx) => {
                   const rate = Number(it.rate ?? 0);
                   const qty = Number(it.quantity ?? 0);
-                  const isLocker = it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker'));
+                  const isLocker = isLockerItem(it, pi);
                   const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
                   const amount = Number(it.taxableAmount ?? (isLocker ? tierRows * qty * rate : qty * rate));
-                  const { mainDesc, specs } = parseItemSpecs(it);
+                  const { mainDesc, specs } = parseItemSpecs(it, pi);
                   return (
                     <tr key={it.id ?? idx} className="hover:bg-white/[0.02] transition-colors">
                       <td className="py-3 px-4 text-center font-mono text-gray-400">{it.serialNumber ?? idx + 1}</td>
@@ -1099,10 +1093,10 @@ export default function ProformaInvoiceDetailPage() {
             {pi.items?.map((it, idx) => {
               const rate = Number(it.rate ?? 0);
               const qty = Number(it.quantity ?? 0);
-              const isLocker = it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker'));
+              const isLocker = isLockerItem(it, pi);
               const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
               const amount = Number(it.taxableAmount ?? (isLocker ? tierRows * qty * rate : qty * rate));
-              const { mainDesc, specs } = parseItemSpecs(it);
+              const { mainDesc, specs } = parseItemSpecs(it, pi);
               return (
                 <div key={it.id ?? idx} className="p-4 space-y-1">
                   <div className="flex justify-between items-start">

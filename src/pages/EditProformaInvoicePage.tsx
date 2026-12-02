@@ -41,7 +41,7 @@ import CustomerSearchSelect from '../components/common/CustomerSearchSelect';
 import BranchSelector from '../components/common/BranchSelector';
 import HsnSelectInput from '../components/common/HsnSelectInput';
 import type { BusinessParty, CompanyProfile, ProductCatalogModel } from '../types/admin';
-import { calculateGstSplit, isDelhiState, GST_STATE_CODE_MAP, isRestroomCubicleItem, formatStructuredAddress } from '../utils/tax';
+import { calculateGstSplit, isDelhiState, GST_STATE_CODE_MAP, isRestroomCubicleItem, isHardwareItem, isLockerItem, formatStructuredAddress } from '../utils/tax';
 import {
   type InstallationPricingMode,
   INSTALLATION_OPTIONS,
@@ -461,24 +461,15 @@ export default function EditProformaInvoicePage() {
           const descLower = (mainDesc || rawDesc).toLowerCase();
 
           // 1. Hardware Item check
-          const isHardware =
-            explicitScope === 'HARDWARE' ||
-            parsedItemType === 'hardware' ||
-            parsedSysCat === 'hardware' ||
-            it.itemType === 'hardware' ||
-            it.systemCategory === 'hardware' ||
-            ['8302', '7610', '3925'].includes(hsnStr) ||
-            (!boardType &&
-              !rawDesc.includes('Board:') &&
-              ['SET', 'PAIR', 'NOS', 'PCS', 'RMT', 'LOT'].includes(it.unit) &&
-              !descLower.includes('cubicle') &&
-              !descLower.includes('partition') &&
-              !descLower.includes('board') &&
-              !descLower.includes('sheet') &&
-              !descLower.includes('laminate') &&
-              !descLower.includes('hpl') &&
-              !descLower.includes('hdf') &&
-              !descLower.includes('locker'));
+          const isHardware = isHardwareItem(
+            {
+              ...it,
+              description: mainDesc || rawDesc,
+              itemType: parsedItemType || it.itemType,
+              systemCategory: parsedSysCat || it.systemCategory,
+            },
+            { piScope: explicitScope || undefined, terms: termsList }
+          );
 
           if (isHardware && explicitScope !== 'BOARD') {
             hasHardwareItem = true;
@@ -1188,7 +1179,7 @@ export default function EditProformaInvoicePage() {
 
   // Math Computations (For lockers: row/tier x column x rate = basic amount)
   const basicPrice = items.reduce((sum, it) => {
-    const isLocker = it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker'));
+    const isLocker = isLockerItem(it, { piScope, terms });
     const tierRows = isLocker ? (parseFloat(String(it.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
     return sum + tierRows * (Number(it.quantity) || 0) * (Number(it.rate) || 0);
   }, 0);

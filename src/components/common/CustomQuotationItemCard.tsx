@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trash2, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import ModelImageField from '../quotations/ModelImageField';
 import { CUSTOM_ITEM_PRESETS, type CustomItemPreset } from './CustomItemPresets';
+import { isLockerItem } from '../../utils/tax';
 
 interface CustomQuotationItemCardProps {
   index: number;
@@ -43,7 +44,7 @@ export const CustomQuotationItemCard: React.FC<CustomQuotationItemCardProps> = R
     Boolean(item.boardType || item.boardThickness || item.boardColor || item.cubicleSize || item.overallHeight || item.hardwarePackage)
   );
 
-  const isLocker = item.systemCategory === 'locker' || (item.description && item.description.toLowerCase().includes('locker'));
+  const isLocker = isLockerItem(item);
   const tierRows = isLocker ? (parseFloat(String(item.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
   const lineTotal = isLocker ? tierRows * (Number(item.quantity) || 0) * (Number(item.rate) || 0) : (Number(item.quantity) || 0) * (Number(item.rate) || 0);
 

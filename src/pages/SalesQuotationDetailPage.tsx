@@ -11,7 +11,7 @@ import { useAdminAuth } from '../context/AdminAuthContext';
 import QuotationFollowupModal from '../components/quotations/QuotationFollowupModal';
 import DocumentFlowTimeline from '../components/common/DocumentFlowTimeline';
 import DocumentRevisionHistoryCard from '../components/common/DocumentRevisionHistoryCard';
-import { calculateGstSplit } from '../utils/tax';
+import { calculateGstSplit, isHardwareItem, isLockerItem } from '../utils/tax';
 import { isKolkataBranch } from '../utils/branchHelper';
 import type { QuotationScope, QuotationType } from '../types/admin';
 import { scopeToType } from '../types/admin';
@@ -930,18 +930,8 @@ export default function SalesQuotationDetailPage() {
                   const desc = item.description || item.itemDescription || '—';
                   const customSpecs = ((item as any).customSpecsJson as any) || {};
 
-                  const isHardware = Boolean(
-                    (item as any).systemCategory === 'hardware' ||
-                    customSpecs.systemCategory === 'hardware' ||
-                    quotation?.otherTerms?.includes('[QUOTATION_SCOPE:HARDWARE]') ||
-                    quotation?.generalTerms?.includes('[QUOTATION_SCOPE:HARDWARE]') ||
-                    ['8302', '83021010', '7610', '3925'].some((h) => String(item.hsnSac || customSpecs.hsnSac || '').startsWith(h)) ||
-                    (['SET', 'PAIR', 'NOS', 'PCS', 'MTR', 'KG', 'PKT', 'LOT'].includes(String(item.unit || '').toUpperCase()) && (
-                      /stopper|channel|rail|hinge|lock|leg|handle|hook|bracket|screw|fastener|fitting/i.test(desc) && !desc.toLowerCase().includes('cubicle')
-                    ))
-                  );
-
-                  const isLocker = !isHardware && ((item as any).systemCategory === 'locker' || ((item as any).customSpecsJson?.systemCategory === 'locker') || (desc && desc.toLowerCase().includes('locker')) || (desc && desc.toLowerCase().includes('tier')) || String(item.unit || '').toLowerCase().includes('tier') || (/^\d+$/.test(String(item.unit || '').trim()) && !desc.toLowerCase().includes('cubicle')));
+                  const isHardware = isHardwareItem(item, quotation);
+                  const isLocker = isLockerItem(item, quotation);
                   const tierRows = isLocker ? (parseFloat(String(item.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
                   const amount = Number(item.amount ?? item.totalAmount ?? (isLocker ? tierRows * qty * rate : qty * rate));
                   const isUrinal = !isHardware && !isLocker && ((desc || '').toLowerCase().includes('urinal') || (desc || '').toLowerCase().includes('ump'));
@@ -1041,18 +1031,8 @@ export default function SalesQuotationDetailPage() {
               const desc = item.description || item.itemDescription || '—';
               const customSpecs = ((item as any).customSpecsJson as any) || {};
 
-              const isHardware = Boolean(
-                (item as any).systemCategory === 'hardware' ||
-                customSpecs.systemCategory === 'hardware' ||
-                quotation?.otherTerms?.includes('[QUOTATION_SCOPE:HARDWARE]') ||
-                quotation?.generalTerms?.includes('[QUOTATION_SCOPE:HARDWARE]') ||
-                ['8302', '83021010', '7610', '3925'].some((h) => String(item.hsnSac || customSpecs.hsnSac || '').startsWith(h)) ||
-                (['SET', 'PAIR', 'NOS', 'PCS', 'MTR', 'KG', 'PKT', 'LOT'].includes(String(item.unit || '').toUpperCase()) && (
-                  /stopper|channel|rail|hinge|lock|leg|handle|hook|bracket|screw|fastener|fitting/i.test(desc) && !desc.toLowerCase().includes('cubicle')
-                ))
-              );
-
-              const isLocker = !isHardware && ((item as any).systemCategory === 'locker' || ((item as any).customSpecsJson?.systemCategory === 'locker') || (desc && desc.toLowerCase().includes('locker')));
+              const isHardware = isHardwareItem(item, quotation);
+              const isLocker = isLockerItem(item, quotation);
               const tierRows = isLocker ? (parseFloat(String(item.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
               const amount = Number(item.amount ?? item.totalAmount ?? (isLocker ? tierRows * qty * rate : qty * rate));
               const modelImg = !isHardware ? (item.modelImageUrl || customSpecs.modelImageUrl || customSpecs.imageUrl) : undefined;
