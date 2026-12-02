@@ -996,14 +996,9 @@ export default function SalesQuotationDetailPage() {
                                 )}
                               </div>
                             )}
-                            {isHardware && (item.hardwarePackage || customSpecs.hardwarePackage || customSpecs.hardwareType || customSpecs.notes) && (
+                            {isHardware && customSpecs.notes && (
                               <div className="mt-1 text-[11px] text-gray-500 space-y-0.5">
-                                {(item.hardwarePackage || customSpecs.hardwarePackage || customSpecs.hardwareType) && (
-                                  <div>• Spec / Material: <span className="text-gray-300 font-medium">{item.hardwarePackage || customSpecs.hardwarePackage || customSpecs.hardwareType}</span></div>
-                                )}
-                                {customSpecs.notes && (
-                                  <div>• Notes: <span className="text-gray-300 font-medium">{customSpecs.notes}</span></div>
-                                )}
+                                <div>• Notes: <span className="text-gray-300 font-medium">{customSpecs.notes}</span></div>
                               </div>
                             )}
                           </div>
@@ -1059,11 +1054,6 @@ export default function SalesQuotationDetailPage() {
                         {isLocker && (
                           <div className="text-xs text-purple-300 font-medium mt-0.5">
                             • {qty} Column(s) × {tierRows} Tier(s) ({qty * tierRows} Total Doors)
-                          </div>
-                        )}
-                        {isHardware && (item.hardwarePackage || customSpecs.hardwarePackage || customSpecs.hardwareType) && (
-                          <div className="text-xs text-gray-400 mt-0.5">
-                            • {item.hardwarePackage || customSpecs.hardwarePackage || customSpecs.hardwareType}
                           </div>
                         )}
                       </div>

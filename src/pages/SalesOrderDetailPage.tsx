@@ -126,6 +126,7 @@ function parseItemSpecs(item: any, doc?: any) {
     if (overallHeight) specs.push({ label: 'Overall Height', value: overallHeight });
   }
   if (
+    !isHardware &&
     !isUrinal &&
     hardwarePackage &&
     !hardwarePackage.includes('Golden, Black, SS') &&
@@ -136,7 +137,7 @@ function parseItemSpecs(item: any, doc?: any) {
     !hardwarePackage.toLowerCase().includes('wall clamps') &&
     !hardwarePackage.toLowerCase().includes('cantilever')
   ) {
-    specs.push({ label: isHardware ? 'Material / Specs' : 'Hardware Package', value: hardwarePackage });
+    specs.push({ label: 'Hardware Package', value: hardwarePackage });
   }
 
   // Always strip serialized spec parenthetical block from mainDesc

@@ -125,6 +125,7 @@ function parseItemSpecs(item: any, doc?: any) {
   }
 
   if (
+    !isHardware &&
     !isUrinal &&
     item.hardwarePackage &&
     !item.hardwarePackage.includes('Golden, Black, SS') &&
@@ -135,7 +136,7 @@ function parseItemSpecs(item: any, doc?: any) {
     !item.hardwarePackage.toLowerCase().includes('wall clamps') &&
     !item.hardwarePackage.toLowerCase().includes('cantilever')
   ) {
-    specs.push({ label: isHardware ? 'Material / Specs' : 'Hardware', value: item.hardwarePackage });
+    specs.push({ label: 'Hardware', value: item.hardwarePackage });
   }
 
   // Always strip serialized spec parenthetical block from mainDesc so it doesn't display raw string in title
