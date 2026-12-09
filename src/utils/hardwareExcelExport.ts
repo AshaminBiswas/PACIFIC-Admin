@@ -244,7 +244,12 @@ export function exportComprehensiveHardwareReport({
         (m) =>
           (m.sku || '').toLowerCase().includes(q) ||
           (m.hardwareName || '').toLowerCase().includes(q) ||
-          (m.movementNumber || '').toLowerCase().includes(q)
+          (m.movementNumber || '').toLowerCase().includes(q) ||
+          (m.purchasedBy || '').toLowerCase().includes(q) ||
+          (m.supplierInvoiceNo || '').toLowerCase().includes(q) ||
+          (m.issuedToPerson || '').toLowerCase().includes(q) ||
+          (m.issueReference || '').toLowerCase().includes(q) ||
+          (m.vendorName || '').toLowerCase().includes(q)
       );
     }
 
@@ -263,9 +268,12 @@ export function exportComprehensiveHardwareReport({
       'Unit of Measure': mov.unit || "No's",
       'Unit Cost (INR)': Number(mov.unitCost) || 0,
       'Movement Valuation (INR)': Number(mov.totalValue) || 0,
-      'Invoice / Ref No': mov.supplierInvoiceNo || mov.issueReference || '—',
-      'Invoice Date': mov.supplierInvoiceDate ? new Date(mov.supplierInvoiceDate).toLocaleDateString('en-IN') : '—',
-      'Handled By / Operator': mov.issuedToPerson || '—',
+      'Purchased By': mov.purchasedBy || '—',
+      'Bill No': mov.supplierInvoiceNo || '—',
+      'Bill Date': mov.supplierInvoiceDate ? new Date(mov.supplierInvoiceDate).toLocaleDateString('en-IN') : '—',
+      'Issue / Inward Person Name': mov.issuedToPerson || '—',
+      'Work Order / Ref No': mov.issueReference || '—',
+      'Supplier / Vendor': mov.vendorName || '—',
       'Batch / Lot No': mov.batchLotNo || '—',
       'Remarks': mov.notes || '—',
     }));
@@ -286,9 +294,12 @@ export function exportComprehensiveHardwareReport({
       { wch: 12 }, // Unit
       { wch: 16 }, // Unit Cost
       { wch: 22 }, // Valuation
-      { wch: 22 }, // Ref No
-      { wch: 14 }, // Invoice Date
-      { wch: 22 }, // Handled By
+      { wch: 24 }, // Purchased By
+      { wch: 20 }, // Bill No
+      { wch: 14 }, // Bill Date
+      { wch: 24 }, // Issue / Inward Person Name
+      { wch: 22 }, // Work Order / Ref No
+      { wch: 24 }, // Supplier / Vendor
       { wch: 16 }, // Batch
       { wch: 30 }, // Remarks
     ];

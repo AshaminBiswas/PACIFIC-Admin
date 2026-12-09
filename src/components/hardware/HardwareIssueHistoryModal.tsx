@@ -142,8 +142,11 @@ export default function HardwareIssueHistoryModal({
       'Unit',
       'Stock Before',
       'Stock After',
+      'Purchased By',
+      'Bill No',
+      'Bill Date',
       'Work Order / Project Ref',
-      'Issued To Person',
+      'Issue Person Name',
       'Unit Cost (INR)',
       'Total Value (INR)',
       'Notes / Purpose',
@@ -162,6 +165,9 @@ export default function HardwareIssueHistoryModal({
       m.unit,
       m.stockBefore,
       m.stockAfter,
+      `"${(m.purchasedBy || '').replace(/"/g, '""')}"`,
+      `"${(m.supplierInvoiceNo || '').replace(/"/g, '""')}"`,
+      m.supplierInvoiceDate || '',
       `"${(m.issueReference || '').replace(/"/g, '""')}"`,
       `"${(m.issuedToPerson || '').replace(/"/g, '""')}"`,
       m.unitCost || 0,
@@ -429,8 +435,10 @@ export default function HardwareIssueHistoryModal({
                         <th className="py-3 px-2 font-semibold">Branch</th>
                         <th className="py-3 px-3 font-semibold text-right">Qty Issued</th>
                         <th className="py-3 px-3 font-semibold text-center">Stock Flow</th>
+                        <th className="py-3 px-3 font-semibold">Purchased By</th>
+                        <th className="py-3 px-3 font-semibold">Bill No &amp; Date</th>
                         <th className="py-3 px-3 font-semibold">Work Order / Ref</th>
-                        <th className="py-3 px-3 font-semibold">Issued To</th>
+                        <th className="py-3 px-3 font-semibold">Issue Person</th>
                         <th className="py-3 px-3 font-semibold text-right">Valuation</th>
                         <th className="py-3 px-3 font-semibold text-right">Action</th>
                       </tr>
@@ -500,6 +508,31 @@ export default function HardwareIssueHistoryModal({
                               <span className="text-emerald-400 font-bold">{m.stockAfter}</span>
                             </div>
                             <span className="text-[9px] text-gray-500">before → after</span>
+                          </td>
+
+                          {/* Purchased By */}
+                          <td className="py-3 px-3">
+                            {m.purchasedBy ? (
+                              <span className="text-xs text-white font-medium block truncate max-w-[140px]" title={m.purchasedBy}>
+                                {m.purchasedBy}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-gray-500 italic">—</span>
+                            )}
+                          </td>
+
+                          {/* Bill No & Date */}
+                          <td className="py-3 px-3">
+                            {m.supplierInvoiceNo ? (
+                              <div>
+                                <span className="font-mono text-xs text-white block">{m.supplierInvoiceNo}</span>
+                                {m.supplierInvoiceDate && (
+                                  <span className="text-[10px] text-gray-400 font-mono block">Dt: {m.supplierInvoiceDate}</span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-[11px] text-gray-500 italic">—</span>
+                            )}
                           </td>
 
                           {/* Work Order / Reference */}
@@ -599,6 +632,20 @@ export default function HardwareIssueHistoryModal({
 
                       <div className="grid grid-cols-2 gap-2 text-xs bg-black/30 p-2.5 rounded-lg border border-white/5">
                         <div>
+                          <span className="text-[9px] text-gray-500 uppercase block">Purchased By</span>
+                          <span className="text-white text-xs truncate block">
+                            {m.purchasedBy || '—'}
+                          </span>
+                        </div>
+
+                        <div>
+                          <span className="text-[9px] text-gray-500 uppercase block">Bill No &amp; Date</span>
+                          <span className="text-gray-200 font-mono text-xs truncate block">
+                            {m.supplierInvoiceNo || '—'}{m.supplierInvoiceDate ? ` (${m.supplierInvoiceDate})` : ''}
+                          </span>
+                        </div>
+
+                        <div>
                           <span className="text-[9px] text-gray-500 uppercase block">Work Order / Ref</span>
                           <span className="text-gray-200 font-mono text-xs truncate block">
                             {m.issueReference || 'N/A'}
@@ -606,7 +653,7 @@ export default function HardwareIssueHistoryModal({
                         </div>
 
                         <div>
-                          <span className="text-[9px] text-gray-500 uppercase block">Issued To</span>
+                          <span className="text-[9px] text-gray-500 uppercase block">Issue Person Name</span>
                           <span className="text-gray-200 text-xs truncate block">
                             {m.issuedToPerson || 'Unassigned'}
                           </span>
@@ -714,6 +761,21 @@ export default function HardwareIssueHistoryModal({
               </div>
 
               <div className="space-y-1">
+                <span className="text-gray-500 uppercase text-[10px] font-bold block">Purchased By</span>
+                <div className="font-semibold text-gray-900">
+                  {selectedVoucher.purchasedBy || '—'}
+                </div>
+              </div>
+
+              <div className="space-y-1 text-right">
+                <span className="text-gray-500 uppercase text-[10px] font-bold block">Bill No. &amp; Bill Date</span>
+                <div className="font-semibold text-gray-900 font-mono">
+                  {selectedVoucher.supplierInvoiceNo || '—'}
+                  {selectedVoucher.supplierInvoiceDate ? ` (Dt: ${selectedVoucher.supplierInvoiceDate})` : ''}
+                </div>
+              </div>
+
+              <div className="space-y-1">
                 <span className="text-gray-500 uppercase text-[10px] font-bold block">Project / Work Order Ref</span>
                 <div className="font-semibold text-gray-900 font-mono">
                   {selectedVoucher.issueReference || 'General Assembly / Over-the-counter'}
@@ -721,7 +783,7 @@ export default function HardwareIssueHistoryModal({
               </div>
 
               <div className="space-y-1 text-right">
-                <span className="text-gray-500 uppercase text-[10px] font-bold block">Issued To (Recipient)</span>
+                <span className="text-gray-500 uppercase text-[10px] font-bold block">Issue Person Name</span>
                 <div className="font-semibold text-gray-900">
                   {selectedVoucher.issuedToPerson || 'Authorized Site Personnel'}
                 </div>

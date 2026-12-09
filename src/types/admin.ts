@@ -2992,6 +2992,9 @@ export interface HardwareStockMovement {
   width?: string;
   issueReference?: string;
   issuedToPerson?: string;
+  purchasedBy?: string;
+  vendorId?: string;
+  vendorName?: string;
   notes?: string;
   createdById?: string;
   createdAt: string;
@@ -3062,10 +3065,14 @@ export interface HardwareInwardInput {
   hardwareItemId: string;
   quantity: number;
   warehouse: string;
+  movementDate?: string;
+  inwardDate?: string;
   vendorId?: string;
   vendorName?: string;
-  supplierInvoiceNo?: string;
-  supplierInvoiceDate?: string;
+  purchasedBy: string;
+  supplierInvoiceNo: string;
+  supplierInvoiceDate: string;
+  issuedToPerson: string;
   batchLotNo?: string;
   unitCost?: number;
   locationRack?: string;
@@ -3078,8 +3085,11 @@ export interface HardwareIssueInput {
   warehouse: string;
   movementDate?: string;
   issueDate?: string;
+  purchasedBy: string;
+  supplierInvoiceNo: string;
+  supplierInvoiceDate: string;
   issueReference?: string;
-  issuedToPerson?: string;
+  issuedToPerson: string;
   notes?: string;
 }
 

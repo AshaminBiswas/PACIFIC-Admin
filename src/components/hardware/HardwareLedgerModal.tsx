@@ -67,6 +67,7 @@ export default function HardwareLedgerModal({
         m.sku.toLowerCase().includes(q) ||
         m.hardwareName.toLowerCase().includes(q) ||
         m.movementNumber.toLowerCase().includes(q) ||
+        (m.purchasedBy && m.purchasedBy.toLowerCase().includes(q)) ||
         (m.supplierInvoiceNo && m.supplierInvoiceNo.toLowerCase().includes(q)) ||
         (m.issueReference && m.issueReference.toLowerCase().includes(q)) ||
         (m.issuedToPerson && m.issuedToPerson.toLowerCase().includes(q))
@@ -84,7 +85,11 @@ export default function HardwareLedgerModal({
       'Quantity',
       'Stock Before',
       'Stock After',
-      'Reference / Invoice',
+      'Purchased By',
+      'Bill No',
+      'Bill Date',
+      'Issue / Inward Person',
+      'Work Order / Ref',
       'Notes',
     ];
     const rows = filtered.map((m) => [
@@ -97,7 +102,11 @@ export default function HardwareLedgerModal({
       m.quantity,
       m.stockBefore,
       m.stockAfter,
-      `"${(m.supplierInvoiceNo || m.issueReference || '').replace(/"/g, '""')}"`,
+      `"${(m.purchasedBy || '').replace(/"/g, '""')}"`,
+      `"${(m.supplierInvoiceNo || '').replace(/"/g, '""')}"`,
+      m.supplierInvoiceDate || '',
+      `"${(m.issuedToPerson || '').replace(/"/g, '""')}"`,
+      `"${(m.issueReference || '').replace(/"/g, '""')}"`,
       `"${(m.notes || '').replace(/"/g, '""')}"`,
     ]);
 
@@ -235,7 +244,7 @@ export default function HardwareLedgerModal({
                     <th className="py-2.5 px-3 font-semibold">Branch</th>
                     <th className="py-2.5 px-3 font-semibold text-right">Quantity</th>
                     <th className="py-2.5 px-3 font-semibold text-right">Stock Impact</th>
-                    <th className="py-2.5 px-3 font-semibold">Ref / Invoice</th>
+                    <th className="py-2.5 px-3 font-semibold">Purchase, Bill &amp; Person Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 font-sans">
@@ -287,16 +296,21 @@ export default function HardwareLedgerModal({
                           <span className="text-white font-semibold">{m.stockAfter}</span>
                         </td>
                         <td className="py-3 px-3 text-gray-300">
-                          {m.supplierInvoiceNo && (
-                            <div className="font-mono text-[11px]">Inv: {m.supplierInvoiceNo}</div>
+                          {m.purchasedBy && (
+                            <div className="text-[11px] text-white font-medium">Purchased By: {m.purchasedBy}</div>
                           )}
-                          {m.issueReference && (
-                            <div className="text-[11px] text-gray-300">Ref: {m.issueReference}</div>
+                          {m.supplierInvoiceNo && (
+                            <div className="font-mono text-[11px]">
+                              Bill: {m.supplierInvoiceNo}{m.supplierInvoiceDate ? ` (${m.supplierInvoiceDate})` : ''}
+                            </div>
                           )}
                           {m.issuedToPerson && (
-                            <div className="text-[10px] text-gray-500">To: {m.issuedToPerson}</div>
+                            <div className="text-[11px] text-[#B5F823]">Person: {m.issuedToPerson}</div>
                           )}
-                          {m.notes && <div className="text-[10px] text-gray-500 truncate max-w-[150px]">{m.notes}</div>}
+                          {m.issueReference && (
+                            <div className="text-[10px] text-gray-400">Ref: {m.issueReference}</div>
+                          )}
+                          {m.notes && <div className="text-[10px] text-gray-500 truncate max-w-[180px]">{m.notes}</div>}
                         </td>
                       </tr>
                     );

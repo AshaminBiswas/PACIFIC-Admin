@@ -42,6 +42,9 @@ export default function HardwareInwardModal({
   const [selectedItemId, setSelectedItemId] = useState<string>('');
   const [warehouse, setWarehouse] = useState<string>('DELHI');
   const [vendorId, setVendorId] = useState<string>('');
+  const [purchasedBy, setPurchasedBy] = useState<string>('');
+  const [issuedToPerson, setIssuedToPerson] = useState<string>('');
+  const [inwardDate, setInwardDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [quantity, setQuantity] = useState<string | number>('');
   const [unitCost, setUnitCost] = useState<string | number>('');
   const [supplierInvoiceNo, setSupplierInvoiceNo] = useState<string>('');
@@ -58,7 +61,16 @@ export default function HardwareInwardModal({
   // Set initial item when modal opens
   useEffect(() => {
     if (isOpen) {
+      const today = new Date().toISOString().slice(0, 10);
       setError(null);
+      setInwardDate(today);
+      setSupplierInvoiceDate(today);
+      setSupplierInvoiceNo('');
+      setPurchasedBy('');
+      setIssuedToPerson('');
+      setQuantity('');
+      setBatchLotNo('');
+      setNotes('');
       if (preselectedItem) {
         setSelectedItemId(preselectedItem.id);
         setWarehouse(preselectedItem.warehouse);
@@ -104,6 +116,22 @@ export default function HardwareInwardModal({
       setError('Inward quantity must be greater than zero.');
       return;
     }
+    if (!purchasedBy.trim()) {
+      setError('Please enter who purchased the hardware (Purchased By).');
+      return;
+    }
+    if (!supplierInvoiceNo.trim()) {
+      setError('Please enter the Bill No.');
+      return;
+    }
+    if (!supplierInvoiceDate.trim()) {
+      setError('Please select the Bill Date.');
+      return;
+    }
+    if (!issuedToPerson.trim()) {
+      setError('Please enter the Inward / Receiving Person Name.');
+      return;
+    }
 
     try {
       setIsSubmitting(true);
@@ -113,10 +141,14 @@ export default function HardwareInwardModal({
         hardwareItemId: selectedItemId,
         quantity: qtyNum,
         warehouse,
+        movementDate: inwardDate,
+        inwardDate: inwardDate,
         vendorId: vendorId || undefined,
         vendorName: selectedVendor ? selectedVendor.name : undefined,
-        supplierInvoiceNo: supplierInvoiceNo.trim() || undefined,
-        supplierInvoiceDate: supplierInvoiceDate || undefined,
+        purchasedBy: purchasedBy.trim(),
+        supplierInvoiceNo: supplierInvoiceNo.trim(),
+        supplierInvoiceDate: supplierInvoiceDate.trim(),
+        issuedToPerson: issuedToPerson.trim(),
         batchLotNo: batchLotNo.trim() || undefined,
         unitCost: costNum || undefined,
         locationRack: locationRack.trim() || undefined,
@@ -210,8 +242,8 @@ export default function HardwareInwardModal({
             )}
           </div>
 
-          {/* 2. Branch & Vendor */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* 2. Branch, Inward Date & Vendor */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">
                 Receiving Branch / Warehouse <span className="text-red-400">*</span>
@@ -227,6 +259,19 @@ export default function HardwareInwardModal({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">
+                Inward Date <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="date"
+                required
+                value={inwardDate}
+                onChange={(e) => setInwardDate(e.target.value)}
+                className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+              />
             </div>
 
             <div>
@@ -259,38 +304,77 @@ export default function HardwareInwardModal({
             </div>
           </div>
 
-          {/* 3. Invoice & Batch */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1">Invoice / Challan No.</label>
-              <input
-                type="text"
-                placeholder="e.g. INV-2026-904"
-                value={supplierInvoiceNo}
-                onChange={(e) => setSupplierInvoiceNo(e.target.value)}
-                className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
-              />
+          {/* 3. Mandatory Purchase, Bill & Inward Person Details */}
+          <div className="p-4 bg-[#0d0b21] border border-emerald-500/20 rounded-xl space-y-3">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              Purchase, Bill &amp; Inward Person Details (Mandatory)
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                  Purchased By (Who Purchased) <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Rajesh Kumar / Buyer / Party Name"
+                  value={purchasedBy}
+                  onChange={(e) => setPurchasedBy(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
 
-            <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1">Invoice Date</label>
-              <input
-                type="date"
-                value={supplierInvoiceDate}
-                onChange={(e) => setSupplierInvoiceDate(e.target.value)}
-                className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
-              />
-            </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                  Inward Person Name (Received By) <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Harish Rawat (Store Keeper)"
+                  value={issuedToPerson}
+                  onChange={(e) => setIssuedToPerson(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
 
-            <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1">Batch / Lot No.</label>
-              <input
-                type="text"
-                placeholder="e.g. LOT-FEB-01"
-                value={batchLotNo}
-                onChange={(e) => setBatchLotNo(e.target.value)}
-                className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
-              />
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                  Bill No. (Invoice / Challan No.) <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. INV-2026-904"
+                  value={supplierInvoiceNo}
+                  onChange={(e) => setSupplierInvoiceNo(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                  Bill Date <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={supplierInvoiceDate}
+                  onChange={(e) => setSupplierInvoiceDate(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-gray-300 mb-1">Batch / Lot No. (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. LOT-FEB-01"
+                  value={batchLotNo}
+                  onChange={(e) => setBatchLotNo(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 

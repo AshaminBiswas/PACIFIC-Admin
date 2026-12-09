@@ -143,8 +143,11 @@ export default function HardwareInwardHistoryModal({
       'Total Value (INR)',
       'Stock Before',
       'Stock After',
-      'Supplier Invoice No',
-      'Supplier Invoice Date',
+      'Purchased By',
+      'Supplier / Vendor',
+      'Bill No',
+      'Bill Date',
+      'Inward Person Name',
       'Batch Lot No',
       'Notes',
     ];
@@ -162,8 +165,11 @@ export default function HardwareInwardHistoryModal({
       m.totalValue || 0,
       m.stockBefore || 0,
       m.stockAfter || 0,
+      `"${(m.purchasedBy || '').replace(/"/g, '""')}"`,
+      `"${(m.vendorName || '').replace(/"/g, '""')}"`,
       `"${(m.supplierInvoiceNo || '').replace(/"/g, '""')}"`,
       `"${m.supplierInvoiceDate || ''}"`,
+      `"${(m.issuedToPerson || '').replace(/"/g, '""')}"`,
       `"${(m.batchLotNo || '').replace(/"/g, '""')}"`,
       `"${(m.notes || '').replace(/"/g, '""')}"`,
     ]);
@@ -387,7 +393,9 @@ export default function HardwareInwardHistoryModal({
                       <th className="py-3 px-3.5">Movement # / Date</th>
                       <th className="py-3 px-3">Item / SKU</th>
                       <th className="py-3 px-3">Warehouse</th>
-                      <th className="py-3 px-3">Supplier Invoice</th>
+                      <th className="py-3 px-3">Purchased By</th>
+                      <th className="py-3 px-3">Bill No &amp; Date</th>
+                      <th className="py-3 px-3">Inward Person</th>
                       <th className="py-3 px-3">Batch / Lot</th>
                       <th className="py-3 px-3 text-center">Inward Qty</th>
                       <th className="py-3 px-3 text-center">Stock Progression</th>
@@ -427,7 +435,15 @@ export default function HardwareInwardHistoryModal({
                           </span>
                         </td>
 
-                        {/* Supplier Invoice */}
+                        {/* Purchased By */}
+                        <td className="py-3 px-3">
+                          <div className="text-white font-medium">{m.purchasedBy || '—'}</div>
+                          {m.vendorName && (
+                            <div className="text-[10px] text-gray-500">Vendor: {m.vendorName}</div>
+                          )}
+                        </td>
+
+                        {/* Bill No & Date */}
                         <td className="py-3 px-3">
                           {m.supplierInvoiceNo ? (
                             <div>
@@ -444,6 +460,11 @@ export default function HardwareInwardHistoryModal({
                           ) : (
                             <span className="text-[11px] text-gray-500 italic">Direct / Opening</span>
                           )}
+                        </td>
+
+                        {/* Inward Person Name */}
+                        <td className="py-3 px-3">
+                          <span className="text-xs text-gray-200">{m.issuedToPerson || '—'}</span>
                         </td>
 
                         {/* Batch / Lot */}
@@ -538,7 +559,15 @@ export default function HardwareInwardHistoryModal({
 
                     <div className="grid grid-cols-2 gap-2 text-xs bg-black/30 p-2.5 rounded-lg border border-white/5">
                       <div>
-                        <span className="text-[10px] text-gray-500 block">Supplier Invoice</span>
+                        <span className="text-[10px] text-gray-500 block">Purchased By</span>
+                        <span className="text-white font-medium">{m.purchasedBy || '—'}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-gray-500 block">Inward Person Name</span>
+                        <span className="text-white font-medium">{m.issuedToPerson || '—'}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-gray-500 block">Bill No &amp; Date</span>
                         <span className="text-white font-mono font-medium">
                           {m.supplierInvoiceNo || 'N/A'}
                         </span>
@@ -665,14 +694,35 @@ export default function HardwareInwardHistoryModal({
               <div className="grid grid-cols-2 gap-4 text-xs bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <div>
                   <span className="text-[10px] uppercase font-bold text-gray-500 block">
-                    Supplier Invoice No
+                    Purchased By
+                  </span>
+                  <span className="font-semibold text-sm text-gray-900">
+                    {selectedVoucher.purchasedBy || '—'}
+                  </span>
+                  {selectedVoucher.vendorName && (
+                    <span className="text-[11px] text-gray-600 block mt-0.5">
+                      Vendor: {selectedVoucher.vendorName}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-gray-500 block">
+                    Inward Person Name (Received By)
+                  </span>
+                  <span className="font-semibold text-sm text-gray-900">
+                    {selectedVoucher.issuedToPerson || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-gray-500 block">
+                    Bill No. &amp; Bill Date
                   </span>
                   <span className="font-mono text-sm font-bold text-gray-900">
                     {selectedVoucher.supplierInvoiceNo || 'Direct / Warehouse Transfer'}
                   </span>
                   {selectedVoucher.supplierInvoiceDate && (
                     <span className="text-[11px] text-gray-600 block mt-0.5">
-                      Invoice Date: {selectedVoucher.supplierInvoiceDate}
+                      Bill Date: {selectedVoucher.supplierInvoiceDate}
                     </span>
                   )}
                 </div>

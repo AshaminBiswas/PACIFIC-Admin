@@ -301,13 +301,16 @@ function mapDbToMovement(row: any): HardwareStockMovement {
     dia: row.dia || undefined,
     length: row.length || undefined,
     width: row.width || undefined,
-    supplierInvoiceNo: row.supplier_invoice_no || undefined,
+    supplierInvoiceNo: row.supplier_invoice_no || row.vendor_invoice_no || undefined,
     supplierInvoiceDate: row.supplier_invoice_date ? String(row.supplier_invoice_date).slice(0, 10) : undefined,
     batchLotNo: row.batch_lot_no || undefined,
     unitCost: Number(row.unit_cost) || 0,
     totalValue: Number(row.total_value || row.total_valuation) || 0,
     issueReference: row.issue_reference || row.work_order_ref || undefined,
     issuedToPerson: row.issued_to_person || undefined,
+    purchasedBy: row.purchased_by || undefined,
+    vendorId: row.vendor_id || undefined,
+    vendorName: row.vendor_name || undefined,
     notes: row.notes || undefined,
     createdById: row.created_by_id || undefined,
     createdAt: row.created_at || new Date().toISOString(),
@@ -338,7 +341,11 @@ function mapMovementToDb(mov: HardwareStockMovement): any {
     issue_reference: mov.issueReference || null,
     work_order_ref: mov.issueReference || null,
     issued_to_person: mov.issuedToPerson || null,
+    purchased_by: mov.purchasedBy || null,
+    vendor_id: mov.vendorId || null,
+    vendor_name: mov.vendorName || null,
     supplier_invoice_no: mov.supplierInvoiceNo || null,
+    vendor_invoice_no: mov.supplierInvoiceNo || null,
     supplier_invoice_date: mov.supplierInvoiceDate || null,
     batch_lot_no: mov.batchLotNo || null,
     notes: mov.notes || null,
@@ -489,9 +496,9 @@ class HardwareStore {
             .limit(500),
           supabase
             .from('hardware_stock_movements')
-            .select('id, hardware_item_id, sku, item_name, hardware_name, material, unit, movement_type, quantity, stock_before, stock_after, movement_number, unit_cost, total_value, warehouse, notes, created_at')
+            .select('id, hardware_item_id, sku, item_name, hardware_name, material, unit, movement_type, movement_date, quantity, stock_before, stock_after, movement_number, unit_cost, total_value, total_valuation, warehouse, supplier_invoice_no, vendor_invoice_no, supplier_invoice_date, batch_lot_no, issue_reference, work_order_ref, issued_to_person, purchased_by, vendor_id, vendor_name, notes, created_by_id, created_at')
             .order('created_at', { ascending: false })
-            .limit(200),
+            .limit(500),
           supabase
             .from('hardware_branches')
             .select('id, code, name, city, state, address, phone, contact_person, is_default, is_active, created_at')
@@ -1041,7 +1048,7 @@ export const hardwareInventoryApi = {
       material: item.material,
       warehouse: data.warehouse || item.warehouse,
       movementType: 'INWARD',
-      movementDate: data.supplierInvoiceDate || now.slice(0, 10),
+      movementDate: data.movementDate || data.inwardDate || now.slice(0, 10),
       quantity: qty,
       stockBefore,
       stockAfter,
@@ -1051,6 +1058,10 @@ export const hardwareInventoryApi = {
       width: item.width,
       supplierInvoiceNo: data.supplierInvoiceNo?.trim(),
       supplierInvoiceDate: data.supplierInvoiceDate,
+      issuedToPerson: data.issuedToPerson?.trim(),
+      purchasedBy: data.purchasedBy?.trim(),
+      vendorId: data.vendorId || undefined,
+      vendorName: data.vendorName || undefined,
       batchLotNo: data.batchLotNo?.trim(),
       unitCost,
       totalValue: qty * unitCost,
@@ -1148,7 +1159,7 @@ export const hardwareInventoryApi = {
       material: item.material,
       warehouse: data.warehouse || item.warehouse,
       movementType: 'ISSUE',
-      movementDate: now.slice(0, 10),
+      movementDate: data.movementDate || data.issueDate || now.slice(0, 10),
       quantity: qty,
       stockBefore,
       stockAfter,
@@ -1156,6 +1167,9 @@ export const hardwareInventoryApi = {
       dia: item.dia,
       length: item.length,
       width: item.width,
+      supplierInvoiceNo: data.supplierInvoiceNo?.trim(),
+      supplierInvoiceDate: data.supplierInvoiceDate,
+      purchasedBy: data.purchasedBy?.trim(),
       issueReference: data.issueReference?.trim(),
       issuedToPerson: data.issuedToPerson?.trim(),
       unitCost: item.unitCost,
@@ -1277,6 +1291,31 @@ export const hardwareInventoryApi = {
     endDate?: string;
     limit?: number;
   }): Promise<{ data: ApiResponse<HardwareStockMovement[]> }> => {
+    try {
+      const res = await apiClient.get<ApiResponse<{ items: HardwareStockMovement[]; total: number }>>(
+        '/inventory/hardware/movements',
+        {
+          params: {
+            hardwareItemId: params?.hardwareItemId !== 'ALL' ? params?.hardwareItemId : undefined,
+            warehouse: params?.warehouse !== 'ALL' ? params?.warehouse : undefined,
+            movementType: params?.movementType !== 'ALL' ? params?.movementType : undefined,
+            limit: params?.limit || 500,
+          },
+        }
+      );
+      if (res.data?.success && Array.isArray(res.data.data?.items)) {
+        let movements = res.data.data.items;
+        if (params?.startDate) movements = movements.filter((m) => m.movementDate >= params.startDate!);
+        if (params?.endDate) movements = movements.filter((m) => m.movementDate <= params.endDate!);
+        return {
+          data: {
+            success: true,
+            data: movements,
+          },
+        };
+      }
+    } catch {}
+
     await store.ensureSynced();
     let movements = store.getMovements();
 
@@ -1327,6 +1366,61 @@ export const hardwareInventoryApi = {
       uniqueSkusCount: number;
     }>;
   }> => {
+    try {
+      const res = await apiClient.get<ApiResponse<{ items: HardwareStockMovement[]; total: number }>>(
+        '/inventory/hardware/movements',
+        {
+          params: {
+            movementType: 'ISSUE',
+            hardwareItemId: params?.hardwareItemId !== 'ALL' ? params?.hardwareItemId : undefined,
+            sku: params?.sku !== 'ALL' ? params?.sku : undefined,
+            warehouse: params?.warehouse !== 'ALL' ? params?.warehouse : undefined,
+            limit: params?.limit || 500,
+          },
+        }
+      );
+      if (res.data?.success && Array.isArray(res.data.data?.items)) {
+        let movements = res.data.data.items;
+        if (params?.material && params.material !== 'ALL') {
+          movements = movements.filter((m) => m.material.toUpperCase() === params.material!.toUpperCase());
+        }
+        if (params?.startDate) movements = movements.filter((m) => m.movementDate >= params.startDate!);
+        if (params?.endDate) movements = movements.filter((m) => m.movementDate <= params.endDate!);
+        if (params?.search && params.search.trim()) {
+          const q = params.search.toLowerCase().trim();
+          movements = movements.filter(
+            (m) =>
+              m.sku.toLowerCase().includes(q) ||
+              m.hardwareName.toLowerCase().includes(q) ||
+              m.movementNumber.toLowerCase().includes(q) ||
+              (m.purchasedBy && m.purchasedBy.toLowerCase().includes(q)) ||
+              (m.supplierInvoiceNo && m.supplierInvoiceNo.toLowerCase().includes(q)) ||
+              (m.issueReference && m.issueReference.toLowerCase().includes(q)) ||
+              (m.issuedToPerson && m.issuedToPerson.toLowerCase().includes(q)) ||
+              (m.notes && m.notes.toLowerCase().includes(q))
+          );
+        }
+
+        const totalTransactions = movements.length;
+        const totalUnitsIssued = movements.reduce((acc, m) => acc + (Number(m.quantity) || 0), 0);
+        const totalIssueValuation = movements.reduce((acc, m) => acc + (Number(m.totalValue) || 0), 0);
+        const uniqueSkusCount = new Set(movements.map((m) => m.sku)).size;
+
+        return {
+          data: {
+            success: true,
+            data: {
+              issues: movements,
+              totalUnitsIssued,
+              totalIssueValuation,
+              totalTransactions,
+              uniqueSkusCount,
+            },
+          },
+        };
+      }
+    } catch {}
+
     await store.ensureSynced();
     let movements = store.getMovements().filter((m) => m.movementType === 'ISSUE');
 
@@ -1355,6 +1449,8 @@ export const hardwareInventoryApi = {
           m.sku.toLowerCase().includes(q) ||
           m.hardwareName.toLowerCase().includes(q) ||
           m.movementNumber.toLowerCase().includes(q) ||
+          (m.purchasedBy && m.purchasedBy.toLowerCase().includes(q)) ||
+          (m.supplierInvoiceNo && m.supplierInvoiceNo.toLowerCase().includes(q)) ||
           (m.issueReference && m.issueReference.toLowerCase().includes(q)) ||
           (m.issuedToPerson && m.issuedToPerson.toLowerCase().includes(q)) ||
           (m.notes && m.notes.toLowerCase().includes(q))
@@ -1428,6 +1524,8 @@ export const hardwareInventoryApi = {
               m.sku.toLowerCase().includes(q) ||
               m.hardwareName.toLowerCase().includes(q) ||
               m.movementNumber.toLowerCase().includes(q) ||
+              (m.purchasedBy && m.purchasedBy.toLowerCase().includes(q)) ||
+              (m.issuedToPerson && m.issuedToPerson.toLowerCase().includes(q)) ||
               (m.supplierInvoiceNo && m.supplierInvoiceNo.toLowerCase().includes(q)) ||
               (m.batchLotNo && m.batchLotNo.toLowerCase().includes(q)) ||
               (m.notes && m.notes.toLowerCase().includes(q))

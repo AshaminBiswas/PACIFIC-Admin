@@ -37,6 +37,9 @@ export default function HardwareIssueModal({
   const [warehouse, setWarehouse] = useState<string>('DELHI');
   const [issueDate, setIssueDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [quantity, setQuantity] = useState<string | number>('');
+  const [purchasedBy, setPurchasedBy] = useState<string>('');
+  const [billNo, setBillNo] = useState<string>('');
+  const [billDate, setBillDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [issueReference, setIssueReference] = useState<string>('');
   const [issuedToPerson, setIssuedToPerson] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
@@ -46,8 +49,16 @@ export default function HardwareIssueModal({
 
   useEffect(() => {
     if (isOpen) {
+      const today = new Date().toISOString().split('T')[0];
       setError(null);
-      setIssueDate(new Date().toISOString().split('T')[0]);
+      setIssueDate(today);
+      setBillDate(today);
+      setPurchasedBy('');
+      setBillNo('');
+      setIssuedToPerson('');
+      setIssueReference('');
+      setQuantity('');
+      setNotes('');
       if (preselectedItem) {
         setSelectedItemId(preselectedItem.id);
         setWarehouse(preselectedItem.warehouse);
@@ -89,6 +100,22 @@ export default function HardwareIssueModal({
       );
       return;
     }
+    if (!purchasedBy.trim()) {
+      setError('Please enter who purchased the hardware (Purchased By).');
+      return;
+    }
+    if (!billNo.trim()) {
+      setError('Please enter the Bill No.');
+      return;
+    }
+    if (!billDate.trim()) {
+      setError('Please select the Bill Date.');
+      return;
+    }
+    if (!issuedToPerson.trim()) {
+      setError('Please enter the Issue Person Name.');
+      return;
+    }
 
     try {
       setIsSubmitting(true);
@@ -98,8 +125,11 @@ export default function HardwareIssueModal({
         warehouse,
         movementDate: issueDate,
         issueDate: issueDate,
+        purchasedBy: purchasedBy.trim(),
+        supplierInvoiceNo: billNo.trim(),
+        supplierInvoiceDate: billDate.trim(),
         issueReference: issueReference.trim() || undefined,
-        issuedToPerson: issuedToPerson.trim() || undefined,
+        issuedToPerson: issuedToPerson.trim(),
         notes: notes.trim() || undefined,
       };
 
@@ -276,7 +306,70 @@ export default function HardwareIssueModal({
             </div>
           )}
 
-          {/* 3. Reference & Issued To */}
+          {/* 3. Mandatory Purchase, Bill & Issue Person Details */}
+          <div className="p-4 bg-[#0d0b21] border border-amber-500/20 rounded-xl space-y-3">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              Purchase, Bill &amp; Issue Person Details (Mandatory)
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                  Purchased By (Who Purchased) <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Rajesh Kumar / Buyer / Party Name"
+                  value={purchasedBy}
+                  onChange={(e) => setPurchasedBy(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                  Issue Person Name <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Ramesh Kumar (Site / Assembly Lead)"
+                  value={issuedToPerson}
+                  onChange={(e) => setIssuedToPerson(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                  Bill No. <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. BILL-2026-104"
+                  value={billNo}
+                  onChange={(e) => setBillNo(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                  Bill Date <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={billDate}
+                  onChange={(e) => setBillDate(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Work Order Reference & Notes */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-gray-300 mb-1">
@@ -292,29 +385,15 @@ export default function HardwareIssueModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1">
-                Issued To (Operator / Installer / Team)
-              </label>
+              <label className="block text-xs font-medium text-gray-300 mb-1">Notes / Assembly Remarks</label>
               <input
                 type="text"
-                placeholder="e.g. Ramesh Kumar (Assembly Team Lead)"
-                value={issuedToPerson}
-                onChange={(e) => setIssuedToPerson(e.target.value)}
+                placeholder="e.g. Issued 14 sets for Urinal Modesty Panel partition installation"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
                 className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
               />
             </div>
-          </div>
-
-          {/* Notes */}
-          <div>
-            <label className="block text-xs font-medium text-gray-300 mb-1">Notes / Assembly Remarks</label>
-            <input
-              type="text"
-              placeholder="e.g. Issued 14 sets for Urinal Modesty Panel partition installation"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 bg-[#030213] border border-white/15 focus:border-[#7FB706] rounded-xl text-white text-xs focus:outline-none"
-            />
           </div>
 
           {/* Actions */}
