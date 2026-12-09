@@ -13,7 +13,6 @@ import {
   BarChart3,
   PieChart,
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import { boardInventoryApi } from '../../api/boardInventoryApi';
 import type {
   BoardInventoryItem,
@@ -101,7 +100,8 @@ export default function BoardReportsModal({
   };
 
   // 1. Export to Excel (.xlsx)
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
+    const XLSX = await import('xlsx');
     const wb = XLSX.utils.book_new();
 
     // Sheet 1: Master Inventory Register

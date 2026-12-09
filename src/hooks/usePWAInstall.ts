@@ -84,7 +84,6 @@ export function usePWAInstall() {
       e.preventDefault();
       window.__deferredPwaPrompt = e;
       setDeferredPrompt(e);
-      console.log('[PWA Hook] beforeinstallprompt event captured and ready.');
     };
 
     // Capture custom event from early HTML script
@@ -101,7 +100,6 @@ export function usePWAInstall() {
       setDeferredPrompt(null);
       window.__deferredPwaPrompt = null;
       setShowInstallModal(false);
-      console.log('[PWA Hook] Pacific Admin app installed on device.');
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
@@ -133,7 +131,6 @@ export function usePWAInstall() {
     try {
       await prompt.prompt();
       const choiceResult = await prompt.userChoice;
-      console.log('[PWA] User response to install prompt:', choiceResult.outcome);
 
       if (choiceResult.outcome === 'accepted') {
         setIsInstalled(true);

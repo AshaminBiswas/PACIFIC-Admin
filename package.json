@@ -15,7 +15,6 @@
     "test:mail": "npx tsx src/pages/mail/mail.frontend.tests.ts"
   },
   "dependencies": {
-    "@prisma/client": "^5.22.0",
     "@supabase/supabase-js": "^2.116.0",
     "@tanstack/react-query": "^5.107.1",
     "@tiptap/extension-color": "^3.32.0",
@@ -37,18 +36,14 @@
     "@tiptap/starter-kit": "^3.32.0",
     "axios": "^1.7.0",
     "browser-image-compression": "^2.0.2",
-    "clsx": "^2.1.1",
     "dompurify": "^3.4.14",
-    "framer-motion": "^13.4.0",
     "lucide-react": "^0.475.0",
     "motion": "^13.4.0",
-    "openai": "^7.23.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.4",
     "react-simple-wysiwyg": "^3.4.1",
     "recharts": "^2.15.0",
-    "tailwind-merge": "^3.0.1",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
@@ -59,7 +54,6 @@
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.2",
-    "prisma": "^5.22.0",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.7.2",
     "vite": "^6.1.0"

@@ -30,7 +30,6 @@ const AdminLocations = lazyWithRetry(() => import('./pages/admin/AdminLocations'
 const CreateAdminProductPage = lazyWithRetry(() => import('./pages/admin/CreateAdminProductPage'));
 const ProductModelDetailPage = lazyWithRetry(() => import('./pages/admin/ProductModelDetailPage'));
 const EditProductModelPage = lazyWithRetry(() => import('./pages/admin/EditProductModelPage'));
-const CreateBlogPage = lazyWithRetry(() => import('./pages/admin/CreateBlogPage'));
 const BlogEditorPage = lazyWithRetry(() => import('./pages/admin/BlogEditorPage'));
 const BlogPreviewPage = lazyWithRetry(() => import('./pages/admin/BlogPreviewPage'));
 const CreateSolutionPage = lazyWithRetry(() => import('./pages/admin/CreateSolutionPage'));
@@ -55,17 +54,11 @@ const SalesQuotationDetailPage = lazyWithRetry(() => import('./pages/SalesQuotat
 const EditSalesQuotationPage = lazyWithRetry(() => import('./pages/EditSalesQuotationPage'));
 const QuotationFollowupPage = lazyWithRetry(() => import('./pages/QuotationFollowupPage'));
 const DraftQuotationPage = lazyWithRetry(() => import('./pages/DraftQuotationPage'));
-const SalesOrdersPage = lazyWithRetry(() => import('./pages/SalesOrdersPage'));
-const SalesOrderDetailPage = lazyWithRetry(() => import('./pages/SalesOrderDetailPage'));
-const EditSalesOrderPage = lazyWithRetry(() => import('./pages/EditSalesOrderPage'));
-const SalesOrderTimelinePage = lazyWithRetry(() => import('./pages/SalesOrderTimelinePage'));
-const SalesOrderFollowupPage = lazyWithRetry(() => import('./pages/SalesOrderFollowupPage'));
 const PackingListsPage = lazyWithRetry(() => import('./pages/PackingListsPage'));
 const DispatchStatusPage = lazyWithRetry(() => import('./pages/DispatchStatusPage'));
 const HardwareIssuePage = lazyWithRetry(() => import('./pages/HardwareIssuePage'));
 const CreateProformaPage = lazyWithRetry(() => import('./pages/CreateProformaPage'));
 const CreateHardwareIssuePage = lazyWithRetry(() => import('./pages/CreateHardwareIssuePage'));
-const CreateSalesOrderPage = lazyWithRetry(() => import('./pages/CreateSalesOrderPage'));
 const CreatePackingListPage = lazyWithRetry(() => import('./pages/CreatePackingListPage'));
 const CreatePurchaseOrderPage = lazyWithRetry(() => import('./pages/CreatePurchaseOrderPage'));
 const CreateCustomerPage = lazyWithRetry(() => import('./pages/CreateCustomerPage'));
@@ -358,14 +351,6 @@ export default function App() {
             />
             <Route path="sales-orders" element={<Navigate to="/admin/dashboard/invoices" replace />} />
             <Route path="sales-orders/*" element={<Navigate to="/admin/dashboard/invoices" replace />} />
-            <Route
-              path="purchase-orders"
-              element={
-                <Suspense fallback={<PageLoader />}>
-                  <PurchaseOrdersPage />
-                </Suspense>
-              }
-            />
             <Route
               path="purchase-orders/new"
               element={

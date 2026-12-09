@@ -8,7 +8,6 @@ export * from './salesQuotationsApi';
 export * from './salesOrdersApi';
 export * from './packingListsApi';
 export * from './hardwareIssueApi';
-export * from './productsApi';
 export * from './financeApi';
 export * from './qrApi';
 export * from './cmsApi';

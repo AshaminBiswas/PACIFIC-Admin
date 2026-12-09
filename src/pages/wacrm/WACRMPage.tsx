@@ -150,9 +150,10 @@ export default function WACRMPage() {
     loadMasterData();
   }, [loadMasterData]);
 
-  // ─── Polling for Live Inbound WhatsApp Events (every 10s) ───────────────────
+  // ─── Polling for Live Inbound WhatsApp Events (every 10s while visible) ───
   useEffect(() => {
-    const timer = setInterval(() => {
+    const poll = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       wacrmApi.getConversations().then((res) => {
         if (res.data) {
           setConversations(res.data);
@@ -163,9 +164,18 @@ export default function WACRMPage() {
       wacrmApi.getDashboard().then((res) => {
         if (res.data) setDashboard(res.data);
       }).catch(() => {});
-    }, 10000);
+    };
 
-    return () => clearInterval(timer);
+    const timer = setInterval(poll, 10000);
+    const onVisChange = () => {
+      if (!document.hidden) poll();
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisChange);
+    };
   }, []);
 
   // ─── Total Unread Badge ─────────────────────────────────────────────────────

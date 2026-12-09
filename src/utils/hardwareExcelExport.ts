@@ -6,7 +6,6 @@
  * Supports granular filter-wise exports (by branch, material, finish, status, vendor, search query).
  */
 
-import * as XLSX from 'xlsx';
 import type {
   HardwareInventoryItem,
   HardwareBranch,
@@ -80,7 +79,7 @@ function buildFilterDescription(filters?: ActiveHardwareFilters, branch = 'ALL')
  * Exports a full, executive multi-sheet Hardware Inventory workbook (.xlsx)
  * with complete support for filter-wise generation.
  */
-export function exportComprehensiveHardwareReport({
+export async function exportComprehensiveHardwareReport({
   items,
   branches,
   vendors = [],
@@ -89,7 +88,8 @@ export function exportComprehensiveHardwareReport({
   selectedBranch = 'ALL',
   activeFilters,
   customFilename,
-}: ExportHardwareExcelOptions): void {
+}: ExportHardwareExcelOptions): Promise<void> {
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const dateStr = new Date().toISOString().split('T')[0];
 
@@ -478,11 +478,11 @@ export function exportComprehensiveHardwareReport({
 /**
  * Quick export of single items list
  */
-export function exportHardwareItemsList(
+export async function exportHardwareItemsList(
   items: HardwareInventoryItem[],
   filename = `Pacific_Hardware_Items_${new Date().toISOString().split('T')[0]}.xlsx`
-): void {
-  exportComprehensiveHardwareReport({
+): Promise<void> {
+  await exportComprehensiveHardwareReport({
     items,
     branches: [],
     customFilename: filename,

@@ -1,5 +1,3 @@
-import imageCompression from "browser-image-compression";
-
 export interface ImageOptimizationOptions {
   /** Maximum file size in megabytes (default: 0.4MB / 400KB) */
   maxSizeMB?: number;
@@ -142,8 +140,9 @@ export async function optimizeImageBeforeUpload(
 
   let compressedBlob: Blob | File | null = null;
 
-  // Primary: browser-image-compression with Web Worker
+  // Primary: browser-image-compression with Web Worker (dynamically loaded only when uploading images)
   try {
+    const { default: imageCompression } = await import("browser-image-compression");
     compressedBlob = await imageCompression(file, {
       maxSizeMB: opts.maxSizeMB,
       maxWidthOrHeight: opts.maxWidthOrHeight,
