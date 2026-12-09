@@ -93,9 +93,9 @@ export const CustomPiItemCard: React.FC<CustomPiItemCardProps> = React.memo(({
         </div>
       </div>
 
-      {/* Row 1: Title & HSN */}
+      {/* Row 1: Title, Dimensions / Size & HSN */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-        <div className="sm:col-span-8 space-y-1">
+        <div className="sm:col-span-5 space-y-1">
           <label className={labelCls}>
             Custom Item Title / Heading <span className="text-indigo-400 font-normal">(Printed on PDF)</span> *
           </label>
@@ -115,6 +115,19 @@ export const CustomPiItemCard: React.FC<CustomPiItemCardProps> = React.memo(({
         </div>
 
         <div className="sm:col-span-4 space-y-1">
+          <label className={labelCls}>
+            Dimensions / Size <span className="text-indigo-400 font-normal">(Printed on PDF)</span>
+          </label>
+          <input
+            type="text"
+            value={item.cubicleSize || ''}
+            onChange={(e) => onChange('cubicleSize', e.target.value)}
+            placeholder="e.g. 1800mm W × 600mm D × 750mm H"
+            className={inputCls}
+          />
+        </div>
+
+        <div className="sm:col-span-3 space-y-1">
           <label className={labelCls}>HSN / SAC Code</label>
           <HsnSelectInput
             value={item.hsnSac || '9403'}

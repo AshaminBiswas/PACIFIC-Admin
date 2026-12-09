@@ -252,7 +252,7 @@ export function enrichPiItemForSubmission(it: CreateItem) {
     boardType: it.boardType || undefined,
     boardThickness: it.boardThickness || undefined,
     boardColor: it.boardColor || undefined,
-    cubicleSize: it.cubicleSize || undefined,
+    cubicleSize: it.cubicleSize?.trim() || undefined,
     doorSize: (!isUrinal && it.doorSize && !it.doorSize.toLowerCase().includes('n/a') && !it.doorSize.toLowerCase().includes('divider screen')) ? it.doorSize : undefined,
     overallHeight: it.overallHeight || undefined,
     hardwarePackage: (!isUrinal && it.hardwarePackage && !it.hardwarePackage.toLowerCase().includes('wall clamps') && !it.hardwarePackage.toLowerCase().includes('cantilever')) ? it.hardwarePackage : undefined,
@@ -452,7 +452,7 @@ export default function CreateProformaPage() {
     setLoadingLookups(true);
     try {
       const [custRes, compRes, quoteRes, modelsList] = await Promise.all([
-        crmApi.listCustomers({ limit: 100 }).catch(() => ({ data: { data: { items: [] } } })),
+        crmApi.listCustomers({ limit: 500 }).catch(() => ({ data: { data: { items: [] } } })),
         companiesApi.list().catch(() => ({ data: { data: [] } })),
         salesQuotationsApi.list({ limit: 50 }).catch(() => ({ data: { data: { items: [] } } })),
         productCatalogApi.listModels(undefined, true).catch(() => []),
@@ -1859,7 +1859,7 @@ export default function CreateProformaPage() {
             onSelectCustomer={(cId) => handleCustomerSelect(cId)}
             error={fieldErrors.customerId}
             label="Customer Party *"
-            placeholder="Search party name, email, GST, phone..."
+            placeholder="Search by company name, phone, client name, GST, email..."
             required
           />
         </div>
@@ -2675,7 +2675,7 @@ export default function CreateProformaPage() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                        <div className="sm:col-span-4 space-y-1">
+                        <div className="sm:col-span-3 space-y-1">
                           <label className={labelCls}>Hardware Description / Name *</label>
                           <input
                             type="text"
@@ -2693,13 +2693,24 @@ export default function CreateProformaPage() {
                           )}
                         </div>
 
-                        <div className="sm:col-span-3 space-y-1">
+                        <div className="sm:col-span-2 space-y-1">
                           <label className={labelCls}>Material / Finish / Specs</label>
                           <input
                             type="text"
                             value={item.hardwarePackage || ''}
                             onChange={(e) => handleItemChange(idx, 'hardwarePackage', e.target.value)}
-                            placeholder="e.g. Grade 304 Stainless Steel (Satin Finish)"
+                            placeholder="e.g. Grade 304 SS (Satin)"
+                            className={inputCls}
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2 space-y-1">
+                          <label className={labelCls}>Size / Dimensions</label>
+                          <input
+                            type="text"
+                            value={item.cubicleSize || ''}
+                            onChange={(e) => handleItemChange(idx, 'cubicleSize', e.target.value)}
+                            placeholder="e.g. 1200mm (Optional)"
                             className={inputCls}
                           />
                         </div>
@@ -3208,7 +3219,7 @@ export default function CreateProformaPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                      <div className="sm:col-span-4 space-y-1">
+                      <div className="sm:col-span-3 space-y-1">
                         <label className={labelCls}>Hardware Description / Name *</label>
                         <input
                           type="text"
@@ -3226,13 +3237,24 @@ export default function CreateProformaPage() {
                         )}
                       </div>
 
-                      <div className="sm:col-span-3 space-y-1">
+                      <div className="sm:col-span-2 space-y-1">
                         <label className={labelCls}>Material / Finish / Specs</label>
                         <input
                           type="text"
                           value={item.hardwarePackage || ''}
                           onChange={(e) => handleItemChange(idx, 'hardwarePackage', e.target.value)}
-                          placeholder="e.g. Grade 304 Stainless Steel (Satin Finish)"
+                          placeholder="e.g. Grade 304 SS (Satin)"
+                          className={inputCls}
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2 space-y-1">
+                        <label className={labelCls}>Size / Dimensions</label>
+                        <input
+                          type="text"
+                          value={item.cubicleSize || ''}
+                          onChange={(e) => handleItemChange(idx, 'cubicleSize', e.target.value)}
+                          placeholder="e.g. 1200mm (Optional)"
                           className={inputCls}
                         />
                       </div>
@@ -4410,7 +4432,7 @@ export default function CreateProformaPage() {
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                              <div className="sm:col-span-5 space-y-1">
+                              <div className="sm:col-span-3 space-y-1">
                                 <label className={labelCls}>Hardware Description / Name *</label>
                                 <input
                                   type="text"
@@ -4421,6 +4443,17 @@ export default function CreateProformaPage() {
                                   }}
                                   className={getInputCls(`item_${realIdx}_desc`) + ' text-xs'}
                                   required
+                                />
+                              </div>
+
+                              <div className="sm:col-span-2 space-y-1">
+                                <label className={labelCls}>Size / Dimensions</label>
+                                <input
+                                  type="text"
+                                  value={item.cubicleSize || ''}
+                                  onChange={(e) => handleItemChange(realIdx, 'cubicleSize', e.target.value)}
+                                  placeholder="e.g. 1200mm (Optional)"
+                                  className={inputCls + ' text-xs'}
                                 />
                               </div>
 

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Save, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { hardwareIssueApi, crmApi, salesOrdersApi, companiesApi } from '../api/services';
 import DocumentFlowTimeline from '../components/common/DocumentFlowTimeline';
+import CustomerSearchSelect from '../components/common/CustomerSearchSelect';
 import BranchSelector from '../components/common/BranchSelector';
 import type { BusinessParty, SalesOrder, CompanyProfile } from '../types/admin';
 
@@ -106,7 +107,7 @@ export default function CreateHardwareIssuePage() {
   }, [formData]);
 
   useEffect(() => {
-    crmApi.listCustomers({ limit: 100 }).then(res => {
+    crmApi.listCustomers({ limit: 500 }).then(res => {
       if (res.data?.data?.items) setCustomers(res.data.data.items);
     }).catch(console.error);
 
@@ -287,17 +288,14 @@ export default function CreateHardwareIssuePage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-300 mb-1.5">Customer *</label>
-            <select
-              value={formData.customerId}
-              onChange={(e) => handleCustomerSelect(e.target.value)}
-              className="w-full bg-[#0a0a1a] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#7FB706]"
-            >
-              <option value="">-- Select Customer --</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>{c.legalName}</option>
-              ))}
-            </select>
+            <CustomerSearchSelect
+              customers={customers}
+              selectedCustomerId={formData.customerId}
+              onSelectCustomer={(cId) => handleCustomerSelect(cId)}
+              label="Customer"
+              placeholder="Search by company name, phone, client name, GST, or email..."
+              required
+            />
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-300 mb-1.5">Linked Order (Optional)</label>

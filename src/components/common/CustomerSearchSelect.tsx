@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Search, ChevronDown, X, Building2, Check, Phone, Mail, FileText } from 'lucide-react';
+import { Search, ChevronDown, X, Building2, Check, Phone, Mail, FileText, User } from 'lucide-react';
 import type { BusinessParty } from '../../types/admin';
 
 interface CustomerSearchSelectProps {
@@ -18,7 +18,7 @@ export const CustomerSearchSelect: React.FC<CustomerSearchSelectProps> = ({
   onSelectCustomer,
   error,
   label = 'Customer Party *',
-  placeholder = 'Search by name, email, GSTIN, or phone...',
+  placeholder = 'Search by company name, phone, client name, GST, or email...',
   required = true,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -79,6 +79,13 @@ export const CustomerSearchSelect: React.FC<CustomerSearchSelectProps> = ({
       const pan = (c.pan || '').toLowerCase();
       const phone = (c.phone || (c as any).contactPhone || '').toLowerCase();
       const contactName = (c.contactName || '').toLowerCase();
+      const contacts = Array.isArray(c.contacts) ? c.contacts : [];
+      const matchesContact = contacts.some((ct) => {
+        const ctName = (ct.name || '').toLowerCase();
+        const ctPhone = (ct.phone || '').toLowerCase();
+        const ctEmail = (ct.email || '').toLowerCase();
+        return ctName.includes(q) || ctPhone.includes(q) || ctEmail.includes(q);
+      });
 
       return (
         legalName.includes(q) ||
@@ -87,7 +94,8 @@ export const CustomerSearchSelect: React.FC<CustomerSearchSelectProps> = ({
         gstin.includes(q) ||
         pan.includes(q) ||
         phone.includes(q) ||
-        contactName.includes(q)
+        contactName.includes(q) ||
+        matchesContact
       );
     });
   }, [customers, searchQuery, selectedCustomer]);
@@ -193,8 +201,12 @@ export const CustomerSearchSelect: React.FC<CustomerSearchSelectProps> = ({
           ) : (
             filteredCustomers.map((c) => {
               const isSelected = c.id === selectedCustomerId;
-              const phone = c.phone || (c as any).contactPhone;
-              const email = c.email || (c as any).contactEmail;
+              const primaryContact = Array.isArray(c.contacts)
+                ? c.contacts.find((ct) => ct.isPrimary) || c.contacts[0]
+                : undefined;
+              const contactPerson = c.contactName || primaryContact?.name;
+              const phone = c.phone || (c as any).contactPhone || primaryContact?.phone;
+              const email = c.email || (c as any).contactEmail || primaryContact?.email;
 
               return (
                 <button
@@ -219,6 +231,11 @@ export const CustomerSearchSelect: React.FC<CustomerSearchSelectProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                    {contactPerson && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 flex items-center gap-1">
+                        <User className="w-2.5 h-2.5 text-amber-400" /> {contactPerson}
+                      </span>
+                    )}
                     {c.gstin && (
                       <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono font-bold flex items-center gap-1">
                         <FileText className="w-2.5 h-2.5" /> {c.gstin}

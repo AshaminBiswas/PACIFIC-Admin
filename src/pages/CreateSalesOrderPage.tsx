@@ -167,7 +167,7 @@ export default function CreateSalesOrderPage() {
     setLoadingLookups(true);
     try {
       const [custRes, compRes, quoteRes, piRes, modelsList] = await Promise.all([
-        crmApi.listCustomers({ limit: 100 }),
+        crmApi.listCustomers({ limit: 500 }),
         companiesApi.list().catch(() => ({ data: { data: [] } })),
         salesQuotationsApi.list({ limit: 50 }).catch(() => ({ data: { data: { items: [] } } })),
         piApi.list({ limit: 50 }).catch(() => ({ data: { data: { items: [] } } })),

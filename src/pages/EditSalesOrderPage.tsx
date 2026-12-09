@@ -155,7 +155,7 @@ export default function EditSalesOrderPage() {
     try {
       const [orderRes, custRes, compRes, modelsList] = await Promise.all([
         salesOrdersApi.getById(id),
-        crmApi.listCustomers({ limit: 100 }).catch(() => ({ data: { data: { items: [] } } })),
+        crmApi.listCustomers({ limit: 500 }).catch(() => ({ data: { data: { items: [] } } })),
         companiesApi.list().catch(() => ({ data: { data: [] } })),
         productCatalogApi.listModels(undefined, true).catch(() => []),
       ]);

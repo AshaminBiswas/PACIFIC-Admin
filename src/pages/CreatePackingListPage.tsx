@@ -4,6 +4,7 @@ import { ArrowLeft, Save, RotateCcw, CheckCircle2, Plus, Trash2 } from 'lucide-r
 import { packingListsApi, salesOrdersApi, crmApi } from '../api/services';
 import { companiesApi } from '../api/companyApi';
 import DocumentFlowTimeline from '../components/common/DocumentFlowTimeline';
+import CustomerSearchSelect from '../components/common/CustomerSearchSelect';
 import BranchSelector from '../components/common/BranchSelector';
 import type { SalesOrder, BusinessParty, CompanyProfile } from '../types/admin';
 
@@ -93,7 +94,7 @@ export default function CreatePackingListPage() {
     try {
       const [ordRes, custRes, compRes] = await Promise.all([
         salesOrdersApi.list({ limit: 100 }),
-        crmApi.listCustomers({ limit: 100 }),
+        crmApi.listCustomers({ limit: 500 }),
         companiesApi.list().catch(() => ({ data: { data: [] } })),
       ]);
       if (ordRes.data?.data?.items) setOrders(ordRes.data.data.items);
@@ -299,17 +300,14 @@ export default function CreatePackingListPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">Recipient Customer *</label>
-              <select
-                value={formData.customerId}
-                onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
-                className="bg-[#121226] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#7FB706] w-full min-h-[44px]"
-              >
-                <option value="">-- Select Customer --</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>{c.legalName}</option>
-                ))}
-              </select>
+              <CustomerSearchSelect
+                customers={customers}
+                selectedCustomerId={formData.customerId}
+                onSelectCustomer={(cId) => setFormData({ ...formData, customerId: cId })}
+                label="Recipient Customer"
+                placeholder="Search by company name, phone, client name, GST, or email..."
+                required
+              />
             </div>
           </div>
 

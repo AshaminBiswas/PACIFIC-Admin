@@ -16,6 +16,7 @@ import {
   extractModelDimensions,
 } from '../utils/quotationProductPresets';
 import DocumentFlowTimeline from '../components/common/DocumentFlowTimeline';
+import CustomerSearchSelect from '../components/common/CustomerSearchSelect';
 import BranchSelector from '../components/common/BranchSelector';
 import ModelImageField from '../components/quotations/ModelImageField';
 import { CustomQuotationItemCard } from '../components/common/CustomQuotationItemCard';
@@ -244,7 +245,7 @@ export default function DraftQuotationPage() {
     setLoadingLookups(true);
     try {
       const [custRes, compRes, modelsList] = await Promise.all([
-        crmApi.listCustomers({ limit: 100 }),
+        crmApi.listCustomers({ limit: 500 }),
         companiesApi.list(),
         productCatalogApi.listModels(undefined, true).catch(() => []),
       ]);
@@ -297,8 +298,8 @@ export default function DraftQuotationPage() {
         recipientName: cust.contactName || cust.contacts?.[0]?.name || cust.legalName,
         recipientCompany: cust.tradeName || cust.legalName || '',
         recipientAddress: fullAddr,
-        recipientEmail: cust.email || '',
-        recipientPhone: cust.phone || '',
+        recipientEmail: cust.email || cust.contacts?.[0]?.email || '',
+        recipientPhone: cust.phone || cust.contacts?.[0]?.phone || '',
         projectName: f.projectName || `${cust.legalName} Restroom Project`,
       }));
     } else {
@@ -1307,7 +1308,7 @@ export default function DraftQuotationPage() {
             rate: rate,
             amount: amount,
             boardType: isHw ? undefined : (it.boardType || 'HPL'),
-            cubicleSize: isHw ? undefined : it.cubicleSize || undefined,
+            cubicleSize: it.cubicleSize?.trim() || undefined,
             boardColor: isHw ? undefined : it.boardColor || undefined,
             boardThickness: isHw ? undefined : it.boardThickness || undefined,
             doorSize: isHw ? undefined : it.doorSize || undefined,
@@ -1588,25 +1589,15 @@ export default function DraftQuotationPage() {
       {/* Customer / Client Master Selection */}
       <div className="bg-[#121226] border border-white/5 rounded-2xl p-5 space-y-4">
         <h3 className="text-sm font-bold text-white border-b border-white/5 pb-2">Client Master (Select Customer)</h3>
-        <div>
-          <label className={labelCls}>Customer (Client Master) *</label>
-          <select
-            value={form.customerId}
-            onChange={(e) => handleCustomerSelect(e.target.value)}
-            className={getInputCls('customerId')}
-            required
-          >
-            <option value="">-- Select Customer --</option>
-            {customers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.legalName} {c.gstin ? `(${c.gstin})` : ''}
-              </option>
-            ))}
-          </select>
-          {fieldErrors.customerId && (
-            <p className="mt-1 text-xs text-red-400">{fieldErrors.customerId}</p>
-          )}
-        </div>
+        <CustomerSearchSelect
+          customers={customers}
+          selectedCustomerId={form.customerId}
+          onSelectCustomer={(cId) => handleCustomerSelect(cId)}
+          error={fieldErrors.customerId}
+          label="Customer (Client Master)"
+          placeholder="Search by company name, phone number, client name, GST, or email..."
+          required
+        />
       </div>
 
       {/* Section 1: Recipient Details */}
@@ -2377,7 +2368,7 @@ export default function DraftQuotationPage() {
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                          <div className="sm:col-span-4 space-y-1">
+                          <div className="sm:col-span-3 space-y-1">
                             <label className={labelCls}>Hardware Description / Name *</label>
                             <input
                               type="text"
@@ -2395,13 +2386,24 @@ export default function DraftQuotationPage() {
                             )}
                           </div>
 
-                          <div className="sm:col-span-5 space-y-1">
+                          <div className="sm:col-span-3 space-y-1">
                             <label className={labelCls}>Material / Finish / Specs</label>
                             <input
                               type="text"
                               value={item.hardwarePackage || ''}
                               onChange={(e) => handleItemChange(idx, 'hardwarePackage', e.target.value)}
                               placeholder="e.g. Grade 304 Stainless Steel (Satin Finish)"
+                              className={inputCls}
+                            />
+                          </div>
+
+                          <div className="sm:col-span-3 space-y-1">
+                            <label className={labelCls}>Size / Dimensions</label>
+                            <input
+                              type="text"
+                              value={item.cubicleSize || ''}
+                              onChange={(e) => handleItemChange(idx, 'cubicleSize', e.target.value)}
+                              placeholder="e.g. 1200mm / 4 inch (Optional)"
                               className={inputCls}
                             />
                           </div>
@@ -2890,7 +2892,7 @@ export default function DraftQuotationPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                      <div className="sm:col-span-5 space-y-1">
+                      <div className="sm:col-span-4 space-y-1">
                         <label className={labelCls}>Hardware Description / Name *</label>
                         <input
                           type="text"
@@ -2908,7 +2910,7 @@ export default function DraftQuotationPage() {
                         )}
                       </div>
 
-                      <div className="sm:col-span-3 space-y-1">
+                      <div className="sm:col-span-2 space-y-1">
                         <label className={labelCls}>Material / Hardware Finish</label>
                         <select
                           value={item.hardwarePackage || 'SS 304 Stainless Steel (Satin/Brushed)'}
@@ -2921,6 +2923,17 @@ export default function DraftQuotationPage() {
                           <option value="Aluminium Silver Anodized Finish">Aluminium Anodized</option>
                           <option value="PVD Titanium Coated (Gold / Rose Gold / Black)">PVD Titanium Coated</option>
                         </select>
+                      </div>
+
+                      <div className="sm:col-span-2 space-y-1">
+                        <label className={labelCls}>Size / Dimensions</label>
+                        <input
+                          type="text"
+                          value={item.cubicleSize || ''}
+                          onChange={(e) => handleItemChange(idx, 'cubicleSize', e.target.value)}
+                          placeholder="e.g. 1200mm (Optional)"
+                          className={inputCls}
+                        />
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
@@ -4205,7 +4218,7 @@ export default function DraftQuotationPage() {
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                              <div className="sm:col-span-5 space-y-1">
+                              <div className="sm:col-span-4 space-y-1">
                                 <label className={labelCls}>Hardware Description / Name *</label>
                                 <input
                                   type="text"
@@ -4219,13 +4232,24 @@ export default function DraftQuotationPage() {
                                 />
                               </div>
 
-                              <div className="sm:col-span-5 space-y-1">
+                              <div className="sm:col-span-3 space-y-1">
                                 <label className={labelCls}>Material / Hardware Finish</label>
                                 <input
                                   type="text"
                                   value={item.hardwarePackage || ''}
                                   onChange={(e) => handleItemChange(realIdx, 'hardwarePackage', e.target.value)}
                                   placeholder="e.g. Grade 304 Stainless Steel (Satin/Brushed)"
+                                  className={inputCls + ' text-xs'}
+                                />
+                              </div>
+
+                              <div className="sm:col-span-3 space-y-1">
+                                <label className={labelCls}>Size / Dimensions</label>
+                                <input
+                                  type="text"
+                                  value={item.cubicleSize || ''}
+                                  onChange={(e) => handleItemChange(realIdx, 'cubicleSize', e.target.value)}
+                                  placeholder="e.g. 1200mm (Optional)"
                                   className={inputCls + ' text-xs'}
                                 />
                               </div>

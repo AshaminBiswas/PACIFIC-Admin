@@ -111,25 +111,40 @@ export const CustomQuotationItemCard: React.FC<CustomQuotationItemCardProps> = R
         </div>
       </div>
 
-      {/* Row 1: Custom Model Title / Name */}
-      <div className="space-y-1">
-        <label className={labelCls}>
-          Custom Model / Item Name <span className="text-amber-400 font-normal">(Printed on PDF Document)</span> *
-        </label>
-        <input
-          type="text"
-          value={item.customModelName || item.modelName || ''}
-          onChange={(e) => {
-            onChange('customModelName', e.target.value);
-            onChange('modelName', e.target.value);
-            if (!item.description || item.description === item.customModelName) {
-              onChange('description', e.target.value);
-            }
-          }}
-          placeholder="e.g. Designer Restroom Vanity Counter / SS 304 Accessible Grab Bar / Shower Cubicle"
-          className={fieldErrors[`item_${index}_desc`] && !item.customModelName ? errorInputCls : inputCls}
-          required
-        />
+      {/* Row 1: Custom Model Title / Name & Dimensions / Size */}
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div className="sm:col-span-7 space-y-1">
+          <label className={labelCls}>
+            Custom Model / Item Name <span className="text-amber-400 font-normal">(Printed on PDF Document)</span> *
+          </label>
+          <input
+            type="text"
+            value={item.customModelName || item.modelName || ''}
+            onChange={(e) => {
+              onChange('customModelName', e.target.value);
+              onChange('modelName', e.target.value);
+              if (!item.description || item.description === item.customModelName) {
+                onChange('description', e.target.value);
+              }
+            }}
+            placeholder="e.g. Designer Restroom Vanity Counter / SS 304 Accessible Grab Bar / Shower Cubicle"
+            className={fieldErrors[`item_${index}_desc`] && !item.customModelName ? errorInputCls : inputCls}
+            required
+          />
+        </div>
+
+        <div className="sm:col-span-5 space-y-1">
+          <label className={labelCls}>
+            Dimensions / Size <span className="text-amber-400 font-normal">(Printed on PDF Document)</span>
+          </label>
+          <input
+            type="text"
+            value={item.cubicleSize || ''}
+            onChange={(e) => onChange('cubicleSize', e.target.value)}
+            placeholder="e.g. 1800mm W × 600mm D × 750mm H"
+            className={inputCls}
+          />
+        </div>
       </div>
 
       {/* Row 2: Detailed Scope / Description */}

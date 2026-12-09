@@ -4,6 +4,7 @@ import { ArrowLeft, Save, RotateCcw, CheckCircle2, Plus, Trash2, Building2, MapP
 import { invoicesApi, crmApi, salesOrdersApi } from '../api/services';
 import { companiesApi } from '../api/companyApi';
 import DocumentFlowTimeline from '../components/common/DocumentFlowTimeline';
+import CustomerSearchSelect from '../components/common/CustomerSearchSelect';
 import BranchSelector from '../components/common/BranchSelector';
 import type { BusinessParty, SalesOrder, CompanyProfile } from '../types/admin';
 import { calculateGstSplit, isRestroomCubicleItem } from '../utils/tax';
@@ -93,7 +94,7 @@ export default function CreateInvoicePage() {
   const loadLookups = useCallback(async () => {
     try {
       const [custRes, orderRes, compRes] = await Promise.all([
-        crmApi.listCustomers({ limit: 100 }),
+        crmApi.listCustomers({ limit: 500 }),
         salesOrdersApi.list({ limit: 100 }),
         companiesApi.list().catch(() => ({ data: { data: [] } })),
       ]);
@@ -479,21 +480,14 @@ export default function CreateInvoicePage() {
         {/* Section 1: Customer & Sales Order References */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-              Customer / Consignee <span className="text-red-400">*</span>
-            </label>
-            <select
-              value={formData.customerId}
-              onChange={(e) => handleCustomerChange(e.target.value)}
-              className="bg-[#0a0a1a] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#7FB706] w-full min-h-[44px]"
-            >
-              <option value="">-- Select Customer --</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.legalName || c.tradeName} {c.gstin ? `(${c.gstin})` : ''}
-                </option>
-              ))}
-            </select>
+            <CustomerSearchSelect
+              customers={customers}
+              selectedCustomerId={formData.customerId}
+              onSelectCustomer={(cId) => handleCustomerChange(cId)}
+              label="Customer / Consignee"
+              placeholder="Search by company name, phone, client name, GST, or email..."
+              required
+            />
           </div>
 
           <div>

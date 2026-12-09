@@ -373,7 +373,7 @@ export default function EditSalesQuotationPage() {
               quantity: Number(it.quantity) || 1,
               rate: Number(it.rate ?? it.unitPrice) || 0,
               boardType: isHw ? '' : (it.boardType || specs.boardType || 'HPL'),
-              cubicleSize: isHw ? '' : (it.cubicleSize || (specs.width && specs.depth ? `${specs.width} × ${specs.depth}` : '')),
+              cubicleSize: it.cubicleSize || (isHw ? '' : (specs.width && specs.depth ? `${specs.width} × ${specs.depth}` : '')),
               boardColor: isHw ? '' : (it.boardColor || specs.boardColor || specs.colorFinish || ''),
               boardThickness: isHw ? '' : (it.boardThickness || specs.boardThickness || ''),
               doorSize: isHw ? '' : (it.doorSize || specs.doorSize || ''),
@@ -1388,7 +1388,7 @@ export default function EditSalesQuotationPage() {
             rate: rate,
             amount: amount,
             boardType: isHw ? undefined : (it.boardType || 'HPL'),
-            cubicleSize: isHw ? undefined : it.cubicleSize || undefined,
+            cubicleSize: it.cubicleSize?.trim() || undefined,
             boardColor: isHw ? undefined : it.boardColor || undefined,
             boardThickness: isHw ? undefined : it.boardThickness || undefined,
             doorSize: isHw ? undefined : it.doorSize || undefined,
@@ -2469,7 +2469,7 @@ export default function EditSalesQuotationPage() {
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                          <div className="sm:col-span-4 space-y-1">
+                          <div className="sm:col-span-3 space-y-1">
                             <label className={labelCls}>Hardware Description / Name *</label>
                             <input
                               type="text"
@@ -2487,13 +2487,24 @@ export default function EditSalesQuotationPage() {
                             )}
                           </div>
 
-                          <div className="sm:col-span-5 space-y-1">
+                          <div className="sm:col-span-3 space-y-1">
                             <label className={labelCls}>Material / Finish / Specs</label>
                             <input
                               type="text"
                               value={item.hardwarePackage || ''}
                               onChange={(e) => handleItemChange(idx, 'hardwarePackage', e.target.value)}
                               placeholder="e.g. Grade 304 Stainless Steel (Satin Finish)"
+                              className={inputCls}
+                            />
+                          </div>
+
+                          <div className="sm:col-span-3 space-y-1">
+                            <label className={labelCls}>Size / Dimensions</label>
+                            <input
+                              type="text"
+                              value={item.cubicleSize || ''}
+                              onChange={(e) => handleItemChange(idx, 'cubicleSize', e.target.value)}
+                              placeholder="e.g. 1200mm (Optional)"
                               className={inputCls}
                             />
                           </div>
@@ -2982,7 +2993,7 @@ export default function EditSalesQuotationPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                      <div className="sm:col-span-6 space-y-1">
+                      <div className="sm:col-span-4 space-y-1">
                         <label className={labelCls}>Item Name &amp; Description *</label>
                         <input
                           type="text"
@@ -3000,13 +3011,24 @@ export default function EditSalesQuotationPage() {
                         )}
                       </div>
 
-                      <div className="sm:col-span-6 space-y-1">
+                      <div className="sm:col-span-4 space-y-1">
                         <label className={labelCls}>Hardware Spec / Material</label>
                         <input
                           type="text"
                           value={item.hardwarePackage || ''}
                           onChange={(e) => handleItemChange(idx, 'hardwarePackage', e.target.value)}
                           placeholder="e.g. Grade 304 Stainless Steel"
+                          className={inputCls}
+                        />
+                      </div>
+
+                      <div className="sm:col-span-4 space-y-1">
+                        <label className={labelCls}>Size / Dimensions</label>
+                        <input
+                          type="text"
+                          value={item.cubicleSize || ''}
+                          onChange={(e) => handleItemChange(idx, 'cubicleSize', e.target.value)}
+                          placeholder="e.g. 1200mm (Optional)"
                           className={inputCls}
                         />
                       </div>
@@ -3934,7 +3956,7 @@ export default function EditSalesQuotationPage() {
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                              <div className="sm:col-span-5 space-y-1">
+                              <div className="sm:col-span-4 space-y-1">
                                 <label className={labelCls}>Hardware Description / Name *</label>
                                 <input
                                   type="text"
@@ -3948,13 +3970,24 @@ export default function EditSalesQuotationPage() {
                                 />
                               </div>
 
-                              <div className="sm:col-span-5 space-y-1">
+                              <div className="sm:col-span-3 space-y-1">
                                 <label className={labelCls}>Material / Hardware Finish</label>
                                 <input
                                   type="text"
                                   value={item.hardwarePackage || ''}
                                   onChange={(e) => handleItemChange(realIdx, 'hardwarePackage', e.target.value)}
                                   placeholder="e.g. Grade 304 Stainless Steel (Satin/Brushed)"
+                                  className={inputCls + ' text-xs'}
+                                />
+                              </div>
+
+                              <div className="sm:col-span-3 space-y-1">
+                                <label className={labelCls}>Size / Dimensions</label>
+                                <input
+                                  type="text"
+                                  value={item.cubicleSize || ''}
+                                  onChange={(e) => handleItemChange(realIdx, 'cubicleSize', e.target.value)}
+                                  placeholder="e.g. 1200mm (Optional)"
                                   className={inputCls + ' text-xs'}
                                 />
                               </div>
