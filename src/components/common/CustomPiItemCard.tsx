@@ -93,7 +93,7 @@ export const CustomPiItemCard: React.FC<CustomPiItemCardProps> = React.memo(({
         </div>
       </div>
 
-      {/* Row 1: Title, Dimensions / Size & HSN */}
+      {/* Row 1: Title, Size & HSN */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
         <div className="sm:col-span-5 space-y-1">
           <label className={labelCls}>
@@ -116,7 +116,7 @@ export const CustomPiItemCard: React.FC<CustomPiItemCardProps> = React.memo(({
 
         <div className="sm:col-span-4 space-y-1">
           <label className={labelCls}>
-            Dimensions / Size <span className="text-indigo-400 font-normal">(Printed on PDF)</span>
+            Size <span className="text-indigo-400 font-normal">(Printed on PDF)</span>
           </label>
           <input
             type="text"
@@ -266,7 +266,7 @@ export const CustomPiItemCard: React.FC<CustomPiItemCardProps> = React.memo(({
             </div>
 
             <div>
-              <label className={labelCls}>Dimensions / Size</label>
+              <label className={labelCls}>Size</label>
               <input
                 type="text"
                 value={item.cubicleSize || ''}

@@ -9335,3 +9335,21 @@ Enforced that the **Enterprise Analytics & Reporting** engine only considers **C
 
 ### 173.3 Quality Assurance & Verification
 - Verified `npx tsc --noEmit` and `npm run build` (`tsc && vite build`) exit with code `0` after the final code edit.
+
+---
+
+## 174. Custom Item / Specification Size Label Alignment (UI, Detail Views & PDF)
+### 174.1 Overview
+- Updated `"Custom Item / Specification"` forms and generated PDF documents so custom items display **`Size`** instead of `"Dimensions / Size"` (UI) or `"Dimensions"` / `"Cubicle / Depth Size"` (PDF & detail pages).
+
+### 174.2 Frontend & Backend Changes
+- **Frontend (`D:\Cubicle\PACIFIC-Admin`)**:
+  - [`src/components/common/CustomPiItemCard.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/components/common/CustomPiItemCard.tsx): Renamed both `"Dimensions / Size"` field labels (top row and optional specs accordion) to `"Size"`.
+  - [`src/components/common/CustomQuotationItemCard.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/components/common/CustomQuotationItemCard.tsx): Renamed both `"Dimensions / Size"` field labels (top row and optional specs accordion) to `"Size"`.
+  - [`src/pages/CreateProformaPage.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/pages/CreateProformaPage.tsx): Persisted `Category: custom` in `enrichPiItemForSubmission` so custom PI items retain their custom classification across DB saves.
+  - [`src/pages/EditProformaInvoicePage.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/pages/EditProformaInvoicePage.tsx): Reloaded explicitly tagged custom items (`Category: custom`) into `CustomPiItemCard` even within `CUBICLE`-scoped PIs.
+  - [`src/pages/ProformaInvoiceDetailPage.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/pages/ProformaInvoiceDetailPage.tsx) & [`src/pages/SalesQuotationDetailPage.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/pages/SalesQuotationDetailPage.tsx): Detected custom items and rendered `Size` as the dimension label.
+- **Backend (`D:\Cubicle\PACIFIC-Backend`)**:
+  - [`src/modules/pdf/pdf.service.ts`](file:///D:/Cubicle/PACIFIC-Backend/src/modules/pdf/pdf.service.ts): Updated `sizeLabel` to `'Size'` when `isCustom` is true across Proforma Invoice, Sales Quotation, and Sales Order PDFs, and parsed `Category: custom` in PI/Order item descriptions.
+  - [`src/modules/sales/pi.service.ts`](file:///D:/Cubicle/PACIFIC-Backend/src/modules/sales/pi.service.ts): Propagated `isCustom` / `Category: custom` from description, `[PI_SCOPE:CUSTOM]`, and Quotation-to-PI conversion.
+  - [`src/modules/orders/orders.service.ts`](file:///D:/Cubicle/PACIFIC-Backend/src/modules/orders/orders.service.ts): Preserved `isCustom` and `systemCategory` in `specsJson` and Sales Order PDF payloads.

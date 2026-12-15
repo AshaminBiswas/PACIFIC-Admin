@@ -61,15 +61,23 @@ function parseItemSpecs(item: any, doc?: any) {
     .trim();
 
   const descLower = (item.description || '').toLowerCase();
+  const isCustomFromDesc = /\(\s*[^)]*\b(?:category|type)\s*:\s*custom\b[^)]*\)/i.test(item.description || '');
   const isHardware = isHardwareItem(item, doc);
   const isLocker = isLockerItem(item, doc);
-  const isUrinal = !isHardware && !isLocker && (
+  const isCustom = !isHardware && !isLocker && Boolean(
+    item.isCustom ||
+    item.customSpecsJson?.isCustom ||
+    item.customSpecsJson?.systemCategory === 'custom' ||
+    item.systemCategory === 'custom' ||
+    isCustomFromDesc
+  );
+  const isUrinal = !isHardware && !isLocker && !isCustom && (
     item.systemCategory === 'ump' ||
     descLower.includes('urinal') ||
     descLower.includes('ump') ||
     descLower.includes('divider screen')
   );
-  const sizeLabel = isUrinal ? 'Partition Size' : isLocker ? 'Locker Dimension' : 'Cubicle / Depth Size';
+  const sizeLabel = isCustom ? 'Size' : isUrinal ? 'Partition Size' : isLocker ? 'Locker Dimension' : 'Cubicle / Depth Size';
   const doorLabel = isLocker ? 'Compartment / Door' : 'Door Size';
 
   // Direct properties
@@ -155,6 +163,9 @@ function parseItemSpecs(item: any, doc?: any) {
             const labelLower = label.toLowerCase();
             const valLower = value.toLowerCase();
 
+            if (labelLower === 'category' || labelLower === 'type') {
+              continue;
+            }
             if (labelLower.includes('door') && (isUrinal || valLower.includes('n/a') || valLower.includes('divider screen'))) {
               continue;
             }

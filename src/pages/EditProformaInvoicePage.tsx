@@ -527,17 +527,20 @@ export default function EditProformaInvoicePage() {
           }
 
           // 2.5 Custom Item check
-          const isExplicitCustom =
-            explicitScope === 'CUSTOM' ||
+          const isExplicitCustomItem =
             parsedItemType === 'custom' ||
             parsedSysCat === 'custom' ||
             it.itemType === 'custom' ||
             it.systemCategory === 'custom' ||
+            it.modelId === 'CUSTOM';
+
+          const isExplicitCustom =
+            explicitScope === 'CUSTOM' ||
+            isExplicitCustomItem ||
             it.isCustom ||
-            it.modelId === 'CUSTOM' ||
             (!it.productId && parsedModel && !availableModels.some((m) => m.id === it.productId));
 
-          if (isExplicitCustom && explicitScope !== 'CUBICLE') {
+          if (isExplicitCustomItem || (isExplicitCustom && explicitScope !== 'CUBICLE')) {
             hasCustomItem = true;
             loadedItems.push({
               id: it.id,

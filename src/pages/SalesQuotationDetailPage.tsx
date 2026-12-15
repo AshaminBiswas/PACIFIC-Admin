@@ -932,10 +932,16 @@ export default function SalesQuotationDetailPage() {
 
                   const isHardware = isHardwareItem(item, quotation);
                   const isLocker = isLockerItem(item, quotation);
+                  const isCustom = !isHardware && !isLocker && Boolean(
+                    (item as any).isCustom ||
+                    customSpecs.isCustom ||
+                    customSpecs.systemCategory === 'custom' ||
+                    (item as any).systemCategory === 'custom'
+                  );
                   const tierRows = isLocker ? (parseFloat(String(item.unit).replace(/[^0-9.]/g, '')) || 1) : 1;
                   const amount = Number(item.amount ?? item.totalAmount ?? (isLocker ? tierRows * qty * rate : qty * rate));
-                  const isUrinal = !isHardware && !isLocker && ((desc || '').toLowerCase().includes('urinal') || (desc || '').toLowerCase().includes('ump'));
-                  const sizeLabel = isUrinal ? 'Partition Size' : isLocker ? 'Locker Dimension' : 'Cubicle / Depth Size';
+                  const isUrinal = !isHardware && !isLocker && !isCustom && ((desc || '').toLowerCase().includes('urinal') || (desc || '').toLowerCase().includes('ump'));
+                  const sizeLabel = isCustom ? 'Size' : isUrinal ? 'Partition Size' : isLocker ? 'Locker Dimension' : 'Cubicle / Depth Size';
                   const doorLabel = isLocker ? 'Compartment / Door' : 'Door Size';
 
                   const widthVal = customSpecs.width || (item.cubicleSize && item.cubicleSize.match(/(\d+)\s*(?:mm)?\s*w/i)?.[1] ? `${item.cubicleSize.match(/(\d+)\s*(?:mm)?\s*w/i)![1]}mm` : '') || '300mm';

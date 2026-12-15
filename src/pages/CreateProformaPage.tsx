@@ -188,7 +188,12 @@ export function enrichPiItemForSubmission(it: CreateItem) {
     it.systemCategory === 'ump' ||
     (it.description && (it.description.toLowerCase().includes('urinal') || it.description.toLowerCase().includes('ump') || it.description.toLowerCase().includes('divider screen')));
 
+  const isCustomItem = it.itemType === 'custom' || it.systemCategory === 'custom' || Boolean(it.isCustom);
+
   const specParts: string[] = [];
+  if (isCustomItem) {
+    specParts.push('Category: custom');
+  }
   if (modelTitle && modelTitle !== titleLine) {
     specParts.push(`Model: ${modelTitle}`);
   }
@@ -261,6 +266,7 @@ export function enrichPiItemForSubmission(it: CreateItem) {
     make: it.make || undefined,
     itemType: it.itemType || undefined,
     systemCategory: it.systemCategory || undefined,
+    isCustom: isCustomItem || undefined,
   };
 }
 
