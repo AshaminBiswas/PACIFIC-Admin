@@ -6,6 +6,7 @@
  * Supports granular filter-wise exports (by branch, material, finish, status, vendor, search query).
  */
 
+import { importWithRetry } from './lazyWithRetry';
 import type {
   HardwareInventoryItem,
   HardwareBranch,
@@ -89,7 +90,7 @@ export async function exportComprehensiveHardwareReport({
   activeFilters,
   customFilename,
 }: ExportHardwareExcelOptions): Promise<void> {
-  const XLSX = await import('xlsx');
+  const XLSX = await importWithRetry(() => import('xlsx'));
   const wb = XLSX.utils.book_new();
   const dateStr = new Date().toISOString().split('T')[0];
 

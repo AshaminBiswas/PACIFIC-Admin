@@ -6,9 +6,9 @@ import {
   Download, Loader2
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { piApi, crmApi } from '../api/services';
+import { piApi } from '../api/services';
 import { useAdminAuth } from '../context/AdminAuthContext';
-import type { ProformaInvoice, BusinessParty } from '../types/admin';
+import type { ProformaInvoice } from '../types/admin';
 import { isKolkataBranch, filterByBranch } from '../utils/branchHelper';
 
 interface DateGroup {
@@ -29,7 +29,6 @@ export default function ProformaInvoicesPage() {
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
   const [invoices, setInvoices] = useState<ProformaInvoice[]>([]);
-  const [customers, setCustomers] = useState<BusinessParty[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [branchFilter, setBranchFilter] = useState<'ALL' | 'MAIN' | 'KOLKATA'>('ALL');
@@ -168,9 +167,6 @@ export default function ProformaInvoicesPage() {
 
   useEffect(() => {
     fetchInvoices();
-    crmApi.listCustomers({ limit: 50 }).then((res) => {
-      if (res.data?.data) setCustomers(res.data.data.items || []);
-    });
   }, [fetchInvoices]);
 
   const toggleDateSort = () => {

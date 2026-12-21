@@ -9353,3 +9353,24 @@ Enforced that the **Enterprise Analytics & Reporting** engine only considers **C
   - [`src/modules/pdf/pdf.service.ts`](file:///D:/Cubicle/PACIFIC-Backend/src/modules/pdf/pdf.service.ts): Updated `sizeLabel` to `'Size'` when `isCustom` is true across Proforma Invoice, Sales Quotation, and Sales Order PDFs, and parsed `Category: custom` in PI/Order item descriptions.
   - [`src/modules/sales/pi.service.ts`](file:///D:/Cubicle/PACIFIC-Backend/src/modules/sales/pi.service.ts): Propagated `isCustom` / `Category: custom` from description, `[PI_SCOPE:CUSTOM]`, and Quotation-to-PI conversion.
   - [`src/modules/orders/orders.service.ts`](file:///D:/Cubicle/PACIFIC-Backend/src/modules/orders/orders.service.ts): Preserved `isCustom` and `systemCategory` in `specsJson` and Sales Order PDF payloads.
+
+---
+
+## 175. Production Resilience: Chunk-Load Recovery, Refresh Mutex, Cold-Start Timeouts & Backend CMS Stats
+### 175.1 Frontend Changes (`D:\Cubicle\PACIFIC-Admin`)
+- [`vercel.json`](file:///D:/Cubicle/PACIFIC-Admin/vercel.json) & [`public/sw.js`](file:///D:/Cubicle/PACIFIC-Admin/public/sw.js):
+  - Excluded `/assets/` and file-extension paths from the SPA `index.html` rewrite so missing hashed bundles never return `text/html` (preventing SW MIME-type poisoning).
+  - Added `no-cache` headers for `/index.html` and `/sw.js`, immutable caching for `/assets/*`, bumped SW cache to `pacific-admin-pwa-v4`, stopped precaching `/index.html`, and bypassed `/assets/` and cross-origin URLs in the service worker.
+- [`src/utils/lazyWithRetry.ts`](file:///D:/Cubicle/PACIFIC-Admin/src/utils/lazyWithRetry.ts), [`src/main.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/main.tsx), [`src/components/inventory/BoardReportsModal.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/components/inventory/BoardReportsModal.tsx), & [`src/utils/hardwareExcelExport.ts`](file:///D:/Cubicle/PACIFIC-Admin/src/utils/hardwareExcelExport.ts):
+  - Added `importWithRetry` and `vite:preloadError` listener with guarded reload recovery for dynamic `import('xlsx')` and Vite preload failures.
+- [`src/api/client.ts`](file:///D:/Cubicle/PACIFIC-Admin/src/api/client.ts) & [`src/context/AdminAuthContext.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/context/AdminAuthContext.tsx):
+  - Introduced a single-flight `refreshAccessToken()` mutex shared across the request interceptor, 401 response interceptor, and `AdminAuthContext.checkAndRefreshToken()` to eliminate concurrent `/auth/refresh` token-rotation races (`401 Refresh token revoked`).
+  - Increased default Axios timeout from `30000ms` to `60000ms` with a single automatic retry for transient timeout/network errors on `GET`/`HEAD` requests (Render cold-start resilience).
+- [`src/pages/ProformaInvoicesPage.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/pages/ProformaInvoicesPage.tsx) & [`src/pages/CreatePaymentPage.tsx`](file:///D:/Cubicle/PACIFIC-Admin/src/pages/CreatePaymentPage.tsx):
+  - Removed the dead/unhandled `crmApi.listCustomers` call in `ProformaInvoicesPage.tsx` and added `.catch(console.error)` in `CreatePaymentPage.tsx`.
+- [`src/types/admin.ts`](file:///D:/Cubicle/PACIFIC-Admin/src/types/admin.ts) & [`src/hooks/queries/useDashboardQuery.ts`](file:///D:/Cubicle/PACIFIC-Admin/src/hooks/queries/useDashboardQuery.ts):
+  - Consumes `cmsCounts` and `overview.totalCustomers` directly from `dashboardApi.getStats()`, eliminating 10 parallel browser-to-Supabase `HEAD` requests on dashboard load.
+
+### 175.2 Backend Changes (`D:\Cubicle\PACIFIC-Backend`)
+- [`src/modules/dashboard/dashboard.service.ts`](file:///D:/Cubicle/PACIFIC-Backend/src/modules/dashboard/dashboard.service.ts): Added `cmsCounts` and `overview.totalCustomers` to `getStats()`.
+- [`src/modules/auth/auth.controller.ts`](file:///D:/Cubicle/PACIFIC-Backend/src/modules/auth/auth.controller.ts): Updated `refreshToken` cookie options to `sameSite: 'none'` (with `secure: true`) in production for cross-origin Vercel -> Render requests.

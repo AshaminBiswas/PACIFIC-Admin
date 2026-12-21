@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { importWithRetry } from '../../utils/lazyWithRetry';
 import {
   X,
   FileText,
@@ -101,7 +102,7 @@ export default function BoardReportsModal({
 
   // 1. Export to Excel (.xlsx)
   const handleExportExcel = async () => {
-    const XLSX = await import('xlsx');
+    const XLSX = await importWithRetry(() => import('xlsx'));
     const wb = XLSX.utils.book_new();
 
     // Sheet 1: Master Inventory Register

@@ -41,7 +41,7 @@ export default function CreatePaymentPage() {
   useEffect(() => {
     crmApi.listCustomers({ limit: 100 }).then((res) => {
       if (res.data?.data) setCustomers(res.data.data.items || []);
-    });
+    }).catch(console.error);
   }, []);
 
   // Auto-save to localStorage

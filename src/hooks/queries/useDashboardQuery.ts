@@ -17,41 +17,6 @@ export function useOverviewStatsQuery() {
   return useQuery({
     queryKey: queryKeys.dashboard.stats(),
     queryFn: async (): Promise<DashboardOverviewStats> => {
-      // 1. Fetch ERP stats from backend
-      let erpStats = { customers: 0, quotations: 0, orders: 0, invoices: 0 };
-      try {
-        const [statsRes, crmRes] = await Promise.allSettled([
-          dashboardApi.getStats(),
-          crmApi.listCustomers({ limit: 1 }),
-        ]);
-
-        const statsData = statsRes.status === 'fulfilled' ? statsRes.value.data?.data?.overview : null;
-        const crmData = crmRes.status === 'fulfilled' ? crmRes.value.data?.data : null;
-
-        erpStats = {
-          customers: crmData?.total || 0,
-          quotations: statsData?.totalQuotations || 0,
-          orders: statsData?.totalProjects || 0,
-          invoices: statsData?.totalInvoices || 0,
-        };
-      } catch (err) {
-        console.warn('[useOverviewStatsQuery] ERP stats fetch warning:', err);
-      }
-
-      // 2. Fetch CMS item counts in parallel with graceful fallbacks
-      const tables = [
-        { key: 'products', table: 'products' },
-        { key: 'blogs', table: 'blogs' },
-        { key: 'solutions', table: 'solutions' },
-        { key: 'hero_images', table: 'hero_images' },
-        { key: 'page_banners', table: 'page_banners' },
-        { key: 'catalogs', table: 'catalogs' },
-        { key: 'contact_queries', table: 'leads' },
-        { key: 'feedback', table: 'testimonials' },
-        { key: 'faqs', table: 'faqs' },
-        { key: 'leads', table: 'visitor_leads' },
-      ];
-
       const counts: Record<string, number> = {
         products: 0,
         blogs: 0,
@@ -67,23 +32,72 @@ export function useOverviewStatsQuery() {
         leads: 0,
       };
 
+      // 1. Fetch ERP + CMS stats from backend in a single request
+      let erpStats = { customers: 0, quotations: 0, orders: 0, invoices: 0 };
+      let hasBackendCmsCounts = false;
       try {
-        const results = await Promise.all(
-          tables.map(async (t) => {
-            try {
-              const r = await supabase.from(t.table).select('id', { count: 'exact', head: true });
-              return { key: t.key, count: r.count || 0 };
-            } catch {
-              return { key: t.key, count: 0 };
-            }
-          })
-        );
+        const statsRes = await dashboardApi.getStats();
+        const statsPayload = statsRes.data?.data;
+        const statsData = statsPayload?.overview;
 
-        results.forEach((r: { key: string; count: number }) => {
-          counts[r.key] = r.count;
-        });
+        let customerCount = statsData?.totalCustomers;
+        if (customerCount === undefined) {
+          try {
+            const crmRes = await crmApi.listCustomers({ limit: 1 });
+            customerCount = crmRes.data?.data?.total || 0;
+          } catch {
+            customerCount = 0;
+          }
+        }
+
+        erpStats = {
+          customers: customerCount || 0,
+          quotations: statsData?.totalQuotations || 0,
+          orders: statsData?.totalProjects || 0,
+          invoices: statsData?.totalInvoices || 0,
+        };
+
+        if (statsPayload?.cmsCounts) {
+          Object.assign(counts, statsPayload.cmsCounts);
+          hasBackendCmsCounts = true;
+        }
       } catch (err) {
-        console.warn('[useOverviewStatsQuery] CMS counts fetch warning:', err);
+        console.warn('[useOverviewStatsQuery] ERP stats fetch warning:', err);
+      }
+
+      // 2. Fallback to Supabase REST counts only if backend didn't provide cmsCounts
+      if (!hasBackendCmsCounts) {
+        const tables = [
+          { key: 'products', table: 'products' },
+          { key: 'blogs', table: 'blogs' },
+          { key: 'solutions', table: 'solutions' },
+          { key: 'hero_images', table: 'hero_images' },
+          { key: 'page_banners', table: 'page_banners' },
+          { key: 'catalogs', table: 'catalogs' },
+          { key: 'contact_queries', table: 'leads' },
+          { key: 'feedback', table: 'testimonials' },
+          { key: 'faqs', table: 'faqs' },
+          { key: 'leads', table: 'visitor_leads' },
+        ];
+
+        try {
+          const results = await Promise.all(
+            tables.map(async (t) => {
+              try {
+                const r = await supabase.from(t.table).select('id', { count: 'exact', head: true });
+                return { key: t.key, count: r.count || 0 };
+              } catch {
+                return { key: t.key, count: 0 };
+              }
+            })
+          );
+
+          results.forEach((r: { key: string; count: number }) => {
+            counts[r.key] = r.count;
+          });
+        } catch (err) {
+          console.warn('[useOverviewStatsQuery] CMS counts fetch warning:', err);
+        }
       }
 
       return { counts, erpStats };

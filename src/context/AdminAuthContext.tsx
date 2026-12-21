@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
 import { authApi, LoginResult } from '../api/authApi';
 import { supabase } from '../lib/supabase';
-import { API_URL, parseJwtExpiry } from '../api/client';
+import { clearStoredAuthSession, parseJwtExpiry, refreshAccessToken } from '../api/client';
 import type { UserRole, AuthTokens } from '../types/admin';
 
 export interface PacificAdminUser {
@@ -83,7 +82,7 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   }, []);
 
-  // Proactive token refresh: verifies expiration and fetches fresh tokens in background
+  // Proactive token refresh: uses the shared single-flight refresh mutex in client.ts
   const checkAndRefreshToken = useCallback(async (): Promise<boolean> => {
     const accessToken = localStorage.getItem('pacific_access_token');
     const refreshToken = localStorage.getItem('pacific_refresh_token');
@@ -97,34 +96,8 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     // Refresh if expired or expiring within 3 minutes (180,000 ms)
     if (timeUntilExpiry < 3 * 60 * 1000) {
-      try {
-        const { data } = await axios.post(
-          `${API_URL}/auth/refresh`,
-          { refreshToken },
-          {
-            withCredentials: true,
-            headers: { 'Content-Type': 'application/json' },
-          }
-        );
-        const newAccess = data?.data?.accessToken;
-        const newRefresh = data?.data?.refreshToken;
-        if (newAccess) {
-          localStorage.setItem('pacific_access_token', newAccess);
-          if (newRefresh) {
-            localStorage.setItem('pacific_refresh_token', newRefresh);
-          }
-          return true;
-        }
-      } catch (err: any) {
-        if (err.response?.status === 401) {
-          // Token or session revoked - clear credentials
-          localStorage.removeItem('pacific_access_token');
-          localStorage.removeItem('pacific_refresh_token');
-          localStorage.removeItem('pacific_session_token');
-          localStorage.removeItem('pacific_user');
-          setUser(null);
-        }
-      }
+      const newAccess = await refreshAccessToken();
+      return Boolean(newAccess);
     }
     return false;
   }, []);
@@ -146,10 +119,7 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
     } catch (err: any) {
       if (err.response?.status === 401) {
-        localStorage.removeItem('pacific_access_token');
-        localStorage.removeItem('pacific_refresh_token');
-        localStorage.removeItem('pacific_session_token');
-        localStorage.removeItem('pacific_user');
+        clearStoredAuthSession();
         setUser(null);
       }
     } finally {
@@ -158,6 +128,11 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   useEffect(() => {
+    const onAuthCleared = () => {
+      setUser(null);
+    };
+    window.addEventListener('pacific:auth-cleared', onAuthCleared);
+
     // 1. Initial profile and token refresh check
     checkAndRefreshToken().then(() => {
       refreshProfile();
@@ -183,6 +158,7 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     return () => {
       clearInterval(interval);
+      window.removeEventListener('pacific:auth-cleared', onAuthCleared);
       window.removeEventListener('focus', onWindowFocus);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };

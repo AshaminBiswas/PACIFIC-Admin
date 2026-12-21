@@ -1,8 +1,6 @@
 // Pacific Admin PWA Service Worker
-const CACHE_NAME = 'pacific-admin-pwa-v3';
+const CACHE_NAME = 'pacific-admin-pwa-v4';
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
   '/manifest.json',
   '/tab-logo.png',
   '/icon-192.png',
@@ -45,11 +43,18 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Never intercept Vite development HMR, internal modules, or WebSockets
+  // Only intercept same-origin requests; let external APIs/CDNs/Supabase bypass SW completely
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Never intercept Vite development HMR, internal modules, hashed build assets, or WebSockets
   if (
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/node_modules/') ||
+    url.pathname.startsWith('/assets/') ||
+    url.pathname === '/sw.js' ||
     url.searchParams.has('token') ||
     url.searchParams.has('t') ||
     url.searchParams.has('import') ||
@@ -66,15 +71,17 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        // If response is valid and is an asset/page, clone and cache
+        const contentType = networkResponse.headers.get('content-type') || '';
+        const isStaticAsset =
+          event.request.destination === 'image' ||
+          event.request.destination === 'font';
+
+        // Never cache HTML responses under non-document asset URLs (prevents MIME-type poisoning)
         if (
           networkResponse &&
           networkResponse.status === 200 &&
-          (event.request.destination === 'document' ||
-            event.request.destination === 'image' ||
-            event.request.destination === 'font' ||
-            event.request.destination === 'style' ||
-            event.request.destination === 'script')
+          isStaticAsset &&
+          !contentType.includes('text/html')
         ) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -88,17 +95,7 @@ self.addEventListener('fetch', (event) => {
         if (cachedResponse) {
           return cachedResponse;
         }
-        // If document navigation fails and offline, return cached index.html SPA shell
-        if (
-          event.request.mode === 'navigate' ||
-          event.request.destination === 'document' ||
-          !url.pathname.includes('.')
-        ) {
-          const cachedIndex = await caches.match('/index.html');
-          if (cachedIndex) return cachedIndex;
-        }
-        // Fallback gracefully without throwing a synthetic 503 response
-        return new Response('', { status: 408, statusText: 'Request Timeout' });
+        return new Response('', { status: 504, statusText: 'Gateway Timeout' });
       })
   );
 });

@@ -1368,7 +1368,9 @@ export interface DashboardStats {
     totalInvoices: number;
     paidInvoices: number;
     configuratorDesigns: number;
+    totalCustomers?: number;
   };
+  cmsCounts?: Record<string, number>;
   revenue: {
     paid: number;
     pending: number;
