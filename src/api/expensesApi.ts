@@ -478,7 +478,7 @@ export const expensesApi = {
     return res.data.data;
   },
 
-  // 18. Download Multi-Sheet Excel Report (.xlsx) from Server
+  // 18. Download Single-Sheet Cash Ledger Report (.xlsx) from Server
   async downloadExcelReport(query: {
     period: 'day' | 'week' | 'month' | 'year';
     branchId?: string;
@@ -504,7 +504,7 @@ export const expensesApi = {
     });
     const disposition = res.headers['content-disposition'] || '';
     const match = String(disposition).match(/filename="?([^"]+)"?/);
-    const filename = match ? match[1] : `Expenses_Report_${query.period}_${Date.now()}.xlsx`;
+    const filename = match ? match[1] : `Cash_Ledger_${query.period}_${Date.now()}.xlsx`;
 
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');

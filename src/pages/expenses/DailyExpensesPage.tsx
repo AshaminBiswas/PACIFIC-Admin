@@ -3792,10 +3792,10 @@ export function ExpensesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-white">
-                  Multi-Sheet Excel Report Generator (.xlsx)
+                  Cash Ledger Excel Report Generator (.xlsx)
                 </h2>
                 <p className="text-xs text-gray-400">
-                  Server-side generated multi-sheet workbooks with currency formatting, category pivots & auto-filters
+                  Single-sheet ledger export with Sl No, Cash Float &amp; Date, Expense &amp; Date, Description, Amount, Paid To &amp; Live Balance
                 </p>
               </div>
 
@@ -3826,7 +3826,7 @@ export function ExpensesPage() {
                   <FileSpreadsheet size={18} className="text-[#7FB706]" />
                 </div>
                 <p className="text-xs text-gray-400">
-                  Itemized vouchers, opening float, closing balance & reconciliation
+                  Single-sheet day ledger with cash floats, expenses, paid to &amp; live balance
                 </p>
                 <input
                   type="date"
@@ -3854,7 +3854,7 @@ export function ExpensesPage() {
                   <FileSpreadsheet size={18} className="text-emerald-500" />
                 </div>
                 <p className="text-xs text-gray-400">
-                  Mon–Sun daily rollup with category pivot columns & week total
+                  Mon–Sun chronological cash ledger with running &amp; live balance
                 </p>
                 <input
                   type="date"
@@ -3882,7 +3882,7 @@ export function ExpensesPage() {
                   <FileSpreadsheet size={18} className="text-blue-500" />
                 </div>
                 <p className="text-xs text-gray-400">
-                  Daily sub-totals, category pivot columns, and variance log
+                  Full month chronological cash ledger with float inflows &amp; live balance
                 </p>
                 <div className="flex gap-2">
                   <select
@@ -3936,7 +3936,7 @@ export function ExpensesPage() {
                   <FileSpreadsheet size={18} className="text-amber-500" />
                 </div>
                 <p className="text-xs text-gray-400">
-                  Annual category trends, monthly financial rollups & grand totals
+                  Annual single-sheet cash ledger with all float &amp; expense entries + live balance
                 </p>
                 <input
                   type="number"
