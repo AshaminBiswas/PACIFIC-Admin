@@ -297,7 +297,7 @@ export default function ProformaInvoiceDetailPage() {
       const res = await piApi.convertToOrder(pi.id);
       const createdOrder = res.data?.data ?? (res.data as any);
       alert(`Success! Sales Order ${createdOrder?.orderNumber || ''} created.`);
-      navigate(`/admin/dashboard/sales-orders/${createdOrder?.id}`);
+      navigate('/admin/dashboard/invoices');
     } catch (err: any) {
       alert(err?.response?.data?.message || 'Failed to convert to Sales Order.');
     } finally {

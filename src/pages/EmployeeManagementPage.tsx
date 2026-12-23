@@ -45,8 +45,11 @@ import { employeeService } from '../api/employeeService';
 import { upEmployeeService } from '../api/upEmployeeService';
 import { useDebounce } from '../hooks/useDebounce';
 import { useAdminAuth } from '../context/AdminAuthContext';
-import { DynamicSalaryCalculatorModal, computeFixedPayableDays } from '../components/payroll/DynamicSalaryCalculatorModal';
-import { EmployeeConveyanceHub } from '../components/payroll/EmployeeConveyanceHub';
+import { computeFixedPayableDays } from '../utils/payrollUtils';
+const DynamicSalaryCalculatorModal = React.lazy(() =>
+  import('../components/payroll/DynamicSalaryCalculatorModal').then((m) => ({ default: m.DynamicSalaryCalculatorModal }))
+);
+const EmployeeConveyanceHub = React.lazy(() => import('../components/payroll/EmployeeConveyanceHub'));
 import { EmployeeIdCardModal } from '../components/employee/EmployeeIdCardModal';
 import { uploadImageToImageKit } from '../lib/imagekit';
 import type {
@@ -3063,14 +3066,16 @@ export function EmployeeManagementPage({ isUpFactory = false }: { isUpFactory?: 
       {/* TAB: SITE VISITS & CONVENIENCE EXPENSES HUB                            */}
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       {activeTab === 'conveyance' && (
-        <EmployeeConveyanceHub
-          employees={employees}
-          isSuperAdmin={isSuperAdmin}
-          onOpenEmployeeDetail={(empId) => navigate(getEmployeeDetailUrl(empId))}
-          showFeedback={showFeedback}
-          isUpFactory={isUpFactory}
-          service={api}
-        />
+        <React.Suspense fallback={<div className="py-12 text-center text-sm text-slate-400">Loading conveyance hub...</div>}>
+          <EmployeeConveyanceHub
+            employees={employees}
+            isSuperAdmin={isSuperAdmin}
+            onOpenEmployeeDetail={(empId) => navigate(getEmployeeDetailUrl(empId))}
+            showFeedback={showFeedback}
+            isUpFactory={isUpFactory}
+            service={api}
+          />
+        </React.Suspense>
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════════ */}
@@ -6313,23 +6318,27 @@ export function EmployeeManagementPage({ isUpFactory = false }: { isUpFactory?: 
       )}
 
       {/* ── Dynamic Salary & Overtime Calculation Studio Modal ───────────────── */}
-      <DynamicSalaryCalculatorModal
-        isOpen={isSalaryCalculatorOpen}
-        onClose={() => setIsSalaryCalculatorOpen(false)}
-        employees={employees}
-        selectedMonth={selectedMonth}
-        selectedYear={selectedYear}
-        payrollRuns={payrollRuns}
-        initialData={calculatorInitialData}
-        isUpFactory={isUpFactory}
-        service={api}
-        onSaveSuccess={() => {
-          fetchPayroll();
-          fetchAdvancesAndDeductions();
-          triggerPayrollSync();
-          showFeedback('success', 'Payroll calculation saved & advance deductions reconciled successfully!');
-        }}
-      />
+      {isSalaryCalculatorOpen && (
+        <React.Suspense fallback={null}>
+          <DynamicSalaryCalculatorModal
+            isOpen={isSalaryCalculatorOpen}
+            onClose={() => setIsSalaryCalculatorOpen(false)}
+            employees={employees}
+            selectedMonth={selectedMonth}
+            selectedYear={selectedYear}
+            payrollRuns={payrollRuns}
+            initialData={calculatorInitialData}
+            isUpFactory={isUpFactory}
+            service={api}
+            onSaveSuccess={() => {
+              fetchPayroll();
+              fetchAdvancesAndDeductions();
+              triggerPayrollSync();
+              showFeedback('success', 'Payroll calculation saved & advance deductions reconciled successfully!');
+            }}
+          />
+        </React.Suspense>
+      )}
 
       {/* ── Official Employee Identity Card Generator Modal ─────────────────── */}
       {isIdCardModalOpen && idCardEmployee && (

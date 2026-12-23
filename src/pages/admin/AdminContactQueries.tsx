@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { Download, Search, Edit2, Trash2, Plus, X } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 
 export default function AdminContactQueries() {
   const [queries, setQueries] = useState<any[]>([]);
@@ -213,8 +212,55 @@ export default function AdminContactQueries() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+      {/* Responsive List / Table */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center text-sm text-gray-500">Loading queries...</div>
+        ) : filteredQueries.length === 0 ? (
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center text-sm text-gray-500">No queries found.</div>
+        ) : (
+          filteredQueries.map((query) => (
+            <div key={query.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-white truncate">{query.name}</p>
+                  {query.company && <p className="text-xs text-gray-400 truncate">{query.company}</p>}
+                </div>
+                <span className={`shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border uppercase tracking-wider ${getStatusColor(query.status)}`}>
+                  {query.status}
+                </span>
+              </div>
+              <div className="text-xs text-gray-300 space-y-1">
+                <p className="truncate">{query.email} · {query.phone}</p>
+                {query.requirement && <p className="text-white font-medium">{query.requirement}</p>}
+                {query.message && <p className="text-gray-400 line-clamp-2">{query.message}</p>}
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                <span className="text-xs text-gray-500">{new Date(query.created_at).toLocaleDateString()}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => openModal(query)}
+                    className="min-w-[44px] min-h-[40px] px-3 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-gray-200 bg-white/5 hover:bg-white/10 rounded-xl transition-colors"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(query.id)}
+                    className="min-w-[44px] min-h-[40px] inline-flex items-center justify-center text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-xl transition-colors"
+                    aria-label="Delete Query"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-gray-300">
             <thead className="bg-white/5 text-gray-400 uppercase text-xs">
@@ -285,22 +331,13 @@ export default function AdminContactQueries() {
       </div>
 
       {/* CRUD Modal */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeModal}
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-2xl bg-[#0a0a1a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-            >
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            onClick={closeModal}
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+          />
+          <div className="relative w-full max-w-2xl bg-[#0a0a1a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-in">
               <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-white/5">
                 <h3 className="text-xl font-bold text-white">
                   {editingItem ? "Edit Contact Query" : "New Contact Query"}
@@ -411,10 +448,9 @@ export default function AdminContactQueries() {
                   {saving ? "Saving..." : "Save Query"}
                 </button>
               </div>
-            </motion.div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }

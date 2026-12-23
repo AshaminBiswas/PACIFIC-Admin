@@ -5,7 +5,7 @@ import { MailMessageList } from '../../components/mail/MailMessageList';
 import { MailThreadDetail } from '../../components/mail/MailThreadDetail';
 import { MailComposeModal } from '../../components/mail/MailComposeModal';
 import { MailConfirmDialog } from '../../components/mail/MailConfirmDialog';
-import { MailAdminModal } from '../../components/mail/MailAdminModal';
+const MailAdminModal = React.lazy(() => import('../../components/mail/MailAdminModal').then((m) => ({ default: m.MailAdminModal })));
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { mailApi } from '../../api/mailApi';
 import type {
@@ -462,11 +462,13 @@ export default function PacificMailPage() {
         onCancel={() => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))}
       />
       {/* Admin Operations Modal (Step 4) */}
-      {isAdmin && (
-        <MailAdminModal
-          isOpen={adminModalOpen}
-          onClose={() => setAdminModalOpen(false)}
-        />
+      {isAdmin && adminModalOpen && (
+        <React.Suspense fallback={null}>
+          <MailAdminModal
+            isOpen={adminModalOpen}
+            onClose={() => setAdminModalOpen(false)}
+          />
+        </React.Suspense>
       )}
     </div>
   );

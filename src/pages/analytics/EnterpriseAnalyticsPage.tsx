@@ -590,8 +590,34 @@ export const EnterpriseAnalyticsPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Mobile Ledger Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-800/60">
+          {ledgerData?.transactions && ledgerData.transactions.length > 0 ? (
+            ledgerData.transactions.map((tx) => (
+              <div key={tx.id} className="py-3 space-y-1.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono font-semibold text-lime-400">{tx.docNumber}</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/5 text-slate-300">{tx.type}</span>
+                    </div>
+                    <p className="font-medium text-white truncate mt-0.5">{tx.partyName}</p>
+                    <p className="text-[11px] text-slate-400">{formatDate(tx.date)} · {tx.status}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-bold text-white">{formatCurrency(tx.grandTotal)}</p>
+                    <p className="text-[10px] text-slate-400">Tax {formatCurrency(tx.taxAmount)}</p>
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="py-6 text-center text-xs text-slate-500">No synchronized ledger transactions found.</div>
+          )}
+        </div>
+
         {/* Ledger Table */}
-        <div className="overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 font-semibold bg-slate-950/40">

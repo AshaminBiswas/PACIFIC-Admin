@@ -589,7 +589,55 @@ export default function PaymentsPage() {
       {/* ── Tab 1: Payments List ────────────────────────────────────────────── */}
       {activeTab === 'payments' && (
         <div className="bg-[#121226] border border-white/5 rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-white/5">
+            {payments.length === 0 ? (
+              <div className="p-6 text-center text-gray-500 text-xs">No payment records yet</div>
+            ) : (
+              payments.map((p) => (
+                <div key={p.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white truncate">{p.party?.legalName || 'Party'}</p>
+                      <p className="text-gray-400 mt-0.5">{p.paymentType} · {p.paymentMethod}</p>
+                      {p.referenceNumber && <p className="text-gray-500 font-mono text-[11px] truncate">Ref: {p.referenceNumber}</p>}
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="font-bold text-[#7FB706] text-sm">₹ {Number(p.amount).toLocaleString('en-IN')}</p>
+                      <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-500/10 text-green-400 border border-green-500/20">
+                        {p.status}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                    <span className="text-gray-500">{new Date(p.paymentDate).toLocaleDateString('en-GB')}</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPayment(p);
+                          setShowEditPaymentModal(true);
+                        }}
+                        className="min-w-[40px] min-h-[38px] px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-white/5 text-amber-300"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingPaymentId === p.id}
+                        onClick={() => handleDeletePayment(p.id)}
+                        className="min-w-[40px] min-h-[38px] inline-flex items-center justify-center rounded-lg bg-rose-500/10 text-rose-400 disabled:opacity-50"
+                        aria-label="Delete Payment Record"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm text-gray-300">
               <thead className="bg-[#0e0e1e] text-xs uppercase tracking-wider text-gray-400 border-b border-white/5">
                 <tr>
@@ -659,7 +707,31 @@ export default function PaymentsPage() {
       {/* ── Tab 2: Receivables Ledger ───────────────────────────────────────── */}
       {activeTab === 'receivables' && (
         <div className="bg-[#121226] border border-white/5 rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-white/5">
+            {receivables.length === 0 ? (
+              <div className="p-6 text-center text-gray-500 text-xs">No open receivables</div>
+            ) : (
+              receivables.map((r) => (
+                <div key={r.id} className="p-4 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white truncate">{r.customer?.party?.legalName || 'Customer'}</p>
+                      <p className="font-mono text-gray-400">{r.proformaInvoice?.piNumber || '-'}</p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 shrink-0">
+                      {r.status}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/5 text-[11px]">
+                    <div><span className="text-gray-500 block">Total</span><span className="text-gray-200">₹ {Number(r.totalAmount).toLocaleString('en-IN')}</span></div>
+                    <div><span className="text-gray-500 block">Paid</span><span className="text-[#7FB706]">₹ {Number(r.paidAmount).toLocaleString('en-IN')}</span></div>
+                    <div className="text-right"><span className="text-gray-500 block">Balance</span><span className="font-bold text-amber-400">₹ {Number(r.balanceAmount).toLocaleString('en-IN')}</span></div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm text-gray-300">
               <thead className="bg-[#0e0e1e] text-xs uppercase tracking-wider text-gray-400 border-b border-white/5">
                 <tr>
@@ -1024,7 +1096,31 @@ export default function PaymentsPage() {
                   </span>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="md:hidden divide-y divide-white/5">
+                  {filteredLedgerEntries.length === 0 ? (
+                    <div className="p-6 text-center text-gray-500 text-xs">No ledger transactions recorded in this period.</div>
+                  ) : (
+                    filteredLedgerEntries.map((row) => (
+                      <div key={row.id} className="p-3.5 space-y-2 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-mono font-semibold text-white truncate">#{row.serialNo} · {row.docRef}</p>
+                            <p className="text-gray-400">{new Date(row.date).toLocaleDateString('en-GB')} · {row.docType}</p>
+                          </div>
+                          <p className={`font-bold font-mono shrink-0 ${row.runningBalance > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                            ₹ {row.runningBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </p>
+                        </div>
+                        <p className="text-gray-300 line-clamp-2">{row.description}</p>
+                        <div className="flex items-center justify-between text-[11px] pt-1 border-t border-white/5">
+                          <span className="text-red-400">Dr: {row.debit > 0 ? `₹ ${row.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}</span>
+                          <span className="text-emerald-400">Cr: {row.credit > 0 ? `₹ ${row.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs text-gray-300">
                     <thead className="bg-[#0e0e1e] uppercase tracking-wider text-gray-400 border-b border-white/5 text-[10px]">
                       <tr>

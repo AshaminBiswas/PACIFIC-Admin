@@ -1362,6 +1362,8 @@ export interface DashboardStats {
     totalLeads: number;
     newLeads: number;
     totalQuotations: number;
+    totalSalesQuotations?: number;
+    totalProformaInvoices?: number;
     pendingQuotations: number;
     totalProjects: number;
     activeProjects: number;

@@ -734,8 +734,48 @@ export const BranchLedgerPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Mobile Ledger Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-800/70">
+          {isLoading ? (
+            <div className="py-10 text-center text-xs text-slate-400">Loading branch ledger transactions...</div>
+          ) : transactions.length === 0 ? (
+            <div className="py-10 text-center text-xs text-slate-500">No transactions found matching the selected filters.</div>
+          ) : (
+            transactions.map((tx) => {
+              const isCredit = tx.type === 'CREDIT';
+              return (
+                <div key={tx.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${isCredit ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'}`}>
+                          {tx.type}
+                        </span>
+                        <span className="font-mono text-slate-400">{formatDate(tx.entryDate)}</span>
+                        {selectedBranchId === 'ALL' && <span className="text-slate-400 font-semibold">{tx.branchName || tx.branchCode}</span>}
+                      </div>
+                      <p className="font-semibold text-white mt-1 truncate">{tx.description || tx.category}</p>
+                      <p className="text-[11px] text-slate-400 truncate">{tx.partyName} · {tx.paymentMode}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className={`font-mono font-bold text-sm ${isCredit ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {isCredit ? `+${formatCurrency(tx.amount)}` : `-${formatCurrency(tx.amount)}`}
+                      </p>
+                      <p className="text-[10px] font-mono text-slate-300">Bal: {formatCurrency(tx.runningBalance)}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800/70">
+                    <button type="button" onClick={() => handleEditTx(tx)} className="min-w-[40px] min-h-[38px] px-3 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-800 text-slate-200"><Edit2 className="w-3.5 h-3.5" />Edit</button>
+                    <button type="button" onClick={() => handleDeleteTx(tx.id)} className="min-w-[40px] min-h-[38px] inline-flex items-center justify-center rounded-lg bg-rose-950/40 text-rose-400" aria-label="Delete transaction"><Trash2 className="w-4 h-4" /></button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
         {/* Ledger Table */}
-        <div className="overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-bold uppercase tracking-wider text-[10px]">

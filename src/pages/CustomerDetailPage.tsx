@@ -992,7 +992,7 @@ export default function CustomerDetailPage() {
                         </td>
                         <td className="py-3 px-4 text-right">
                           <Link
-                            to={`/admin/dashboard/sales-orders/${so.id}`}
+                            to="/admin/dashboard/invoices"
                             className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 font-semibold"
                           >
                             View <ExternalLink className="w-3 h-3" />
@@ -1677,7 +1677,7 @@ export default function CustomerDetailPage() {
                                 </Link>
                               ) : (
                                 <Link
-                                  to={`/admin/dashboard/sales-orders/${row.id}`}
+                                  to="/admin/dashboard/invoices"
                                   className="inline-flex items-center gap-1 text-[11px] text-purple-400 hover:text-purple-300 font-semibold"
                                 >
                                   View <ExternalLink className="w-3 h-3" />

@@ -20,8 +20,8 @@ import {
   textToSafeHtml,
   formatMailTimestamp,
   formatFileSize,
-} from '../../utils/mailFormatters';
-import type { MailFolderCounts, MailMessageDetail, MailThreadSummary } from '../../types/admin';
+} from '../utils/mailFormatters';
+import type { MailFolderCounts, MailMessageDetail, MailThreadSummary } from '../types/admin';
 
 let passed = 0;
 let failed = 0;

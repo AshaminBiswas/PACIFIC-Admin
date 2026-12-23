@@ -675,7 +675,7 @@ export function EmployeeDetailPage({ isUpFactory = false }: { isUpFactory?: bool
   // ─── Super Admin Access Guard (UP Factory Only) ───────────────────────────
   if (isUpFactory && !isStrictSuperAdmin) {
     return (
-      <div className="min-h-screen bg-[#030213] text-white p-6 flex flex-col items-center justify-center">
+      <div className="min-h-[100dvh] bg-[#030213] text-white p-6 flex flex-col items-center justify-center">
         <div className="max-w-md w-full bg-[#0a091e] border border-rose-500/30 rounded-2xl p-8 text-center shadow-2xl">
           <AlertCircle className="text-rose-400 mx-auto mb-4" size={48} />
           <h2 className="text-xl font-bold mb-2">Access Restricted — Super Admin Only</h2>
@@ -696,7 +696,7 @@ export function EmployeeDetailPage({ isUpFactory = false }: { isUpFactory?: bool
   // ─── Render Loading / Not Found ─────────────────────────────────────────────
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#030213] text-white flex flex-col items-center justify-center p-6">
+      <div className="min-h-[100dvh] bg-[#030213] text-white flex flex-col items-center justify-center p-6">
         <RefreshCw className="animate-spin text-[#7FB706] mb-3" size={32} />
         <p className="text-gray-400 text-sm">
           {isUpFactory ? 'Loading UP factory worker profile & records...' : 'Loading employee profile & convenience records...'}
@@ -707,7 +707,7 @@ export function EmployeeDetailPage({ isUpFactory = false }: { isUpFactory?: bool
 
   if (!employee) {
     return (
-      <div className="min-h-screen bg-[#030213] text-white p-6 flex flex-col items-center justify-center">
+      <div className="min-h-[100dvh] bg-[#030213] text-white p-6 flex flex-col items-center justify-center">
         <AlertCircle className="text-rose-400 mb-3" size={40} />
         <h2 className="text-xl font-bold mb-2">{isUpFactory ? 'UP Worker Not Found' : 'Employee Not Found'}</h2>
         <p className="text-gray-400 text-sm mb-6">The employee record requested does not exist or was removed.</p>
@@ -722,7 +722,7 @@ export function EmployeeDetailPage({ isUpFactory = false }: { isUpFactory?: bool
   }
 
   return (
-    <div className="min-h-screen bg-[#030213] text-white p-3 sm:p-6 space-y-6">
+    <div className="min-h-[100dvh] bg-[#030213] text-white p-3 sm:p-6 space-y-6">
       {/* ── Toast Feedback ───────────────────────────────────────────────── */}
       {feedback && (
         <div

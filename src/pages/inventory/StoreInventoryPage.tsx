@@ -35,7 +35,8 @@ import StockInwardModal from '../../components/inventory/StockInwardModal';
 import StockIssueModal from '../../components/inventory/StockIssueModal';
 import AdjustMovementModal from '../../components/inventory/AdjustMovementModal';
 import BoardLedgerModal from '../../components/inventory/BoardLedgerModal';
-import BoardReportsModal from '../../components/inventory/BoardReportsModal';
+const BoardReportsModal = React.lazy(() => import('../../components/inventory/BoardReportsModal'));
+import BoardStockMobileCards from '../../components/inventory/BoardStockMobileCards';
 import EditBoardModal from '../../components/inventory/EditBoardModal';
 
 export default function StoreInventoryPage() {
@@ -465,7 +466,30 @@ export default function StoreInventoryPage() {
 
       {/* 4. Store Hardware Table */}
       <div className="bg-[#09071a] border border-white/10 rounded-2xl overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
+        <BoardStockMobileCards
+          items={items}
+          loading={loading}
+          loadingText="Loading Store Inventory records..."
+          emptyText="No store items found"
+          emptyActionLabel="+ Add First Store Item"
+          onEmptyAction={() =>
+            navigate(
+              `/admin/dashboard/inventory/boards/new?category=STORE_HARDWARE&warehouse=${
+                selectedWarehouse !== 'ALL' ? selectedWarehouse : 'DELHI'
+              }`
+            )
+          }
+          onSelectInward={(b) => {
+            setActiveItem(b);
+            setIsInwardModalOpen(true);
+          }}
+          onSelectIssue={(b) => {
+            setActiveItem(b);
+            setIsIssueModalOpen(true);
+          }}
+          onDelete={handleDeleteItem}
+        />
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#0f0c29] border-b border-white/10 text-gray-400 uppercase font-semibold tracking-wider">
               <tr>
@@ -785,12 +809,16 @@ export default function StoreInventoryPage() {
         suppliers={suppliers}
       />
 
-      <BoardReportsModal
-        isOpen={isReportsModalOpen}
-        onClose={() => setIsReportsModalOpen(false)}
-        boards={items}
-        suppliers={suppliers}
-      />
+      {isReportsModalOpen && (
+        <React.Suspense fallback={null}>
+          <BoardReportsModal
+            isOpen={isReportsModalOpen}
+            onClose={() => setIsReportsModalOpen(false)}
+            boards={items}
+            suppliers={suppliers}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }

@@ -25,16 +25,12 @@ const AdminCatalogs = lazyWithRetry(() => import('./pages/admin/AdminCatalogs'))
 const AdminContactQueries = lazyWithRetry(() => import('./pages/admin/AdminContactQueries'));
 const AdminFeedback = lazyWithRetry(() => import('./pages/admin/AdminFeedback'));
 const AdminFAQ = lazyWithRetry(() => import('./pages/admin/AdminFAQ'));
-const AdminLeads = lazyWithRetry(() => import('./pages/admin/AdminLeads'));
 const AdminLocations = lazyWithRetry(() => import('./pages/admin/AdminLocations'));
 const CreateAdminProductPage = lazyWithRetry(() => import('./pages/admin/CreateAdminProductPage'));
 const ProductModelDetailPage = lazyWithRetry(() => import('./pages/admin/ProductModelDetailPage'));
 const EditProductModelPage = lazyWithRetry(() => import('./pages/admin/EditProductModelPage'));
 const BlogEditorPage = lazyWithRetry(() => import('./pages/admin/BlogEditorPage'));
 const BlogPreviewPage = lazyWithRetry(() => import('./pages/admin/BlogPreviewPage'));
-const CreateSolutionPage = lazyWithRetry(() => import('./pages/admin/CreateSolutionPage'));
-const CreateCatalogPage = lazyWithRetry(() => import('./pages/admin/CreateCatalogPage'));
-const CreateContactQueryPage = lazyWithRetry(() => import('./pages/admin/CreateContactQueryPage'));
 
 // Enterprise ERP & Operations Pages
 const CustomersPage = lazyWithRetry(() => import('./pages/CustomersPage'));
@@ -509,11 +505,7 @@ export default function App() {
             />
             <Route
               path="board-inventory"
-              element={
-                <Suspense fallback={<PageLoader />}>
-                  <BoardInventoryPage />
-                </Suspense>
-              }
+              element={<Navigate to="/admin/dashboard/inventory/boards" replace />}
             />
             <Route
               path="payments"
@@ -621,19 +613,11 @@ export default function App() {
             />
             <Route
               path="employee-management"
-              element={
-                <Suspense fallback={<PageLoader />}>
-                  <EmployeeManagementPage />
-                </Suspense>
-              }
+              element={<Navigate to="/admin/dashboard/employees" replace />}
             />
             <Route
               path="employee-management/:id"
-              element={
-                <Suspense fallback={<PageLoader />}>
-                  <EmployeeDetailPage />
-                </Suspense>
-              }
+              element={<Navigate to="/admin/dashboard/employees" replace />}
             />
             <Route path="products-master" element={<Navigate to="/admin/dashboard/products" replace />} />
             <Route path="products-master/*" element={<Navigate to="/admin/dashboard/products" replace />} />
@@ -866,14 +850,6 @@ export default function App() {
               }
             />
             <Route
-              path="solutions/new"
-              element={
-                <Suspense fallback={<PageLoader />}>
-                  <CreateSolutionPage />
-                </Suspense>
-              }
-            />
-            <Route
               path="hero"
               element={
                 <Suspense fallback={<PageLoader />}>
@@ -906,26 +882,10 @@ export default function App() {
               }
             />
             <Route
-              path="catalogs/new"
-              element={
-                <Suspense fallback={<PageLoader />}>
-                  <CreateCatalogPage />
-                </Suspense>
-              }
-            />
-            <Route
               path="contact-queries"
               element={
                 <Suspense fallback={<PageLoader />}>
                   <AdminContactQueries />
-                </Suspense>
-              }
-            />
-            <Route
-              path="contact-queries/new"
-              element={
-                <Suspense fallback={<PageLoader />}>
-                  <CreateContactQueryPage />
                 </Suspense>
               }
             />
@@ -990,14 +950,6 @@ export default function App() {
               element={
                 <Suspense fallback={<PageLoader />}>
                   <LeadDetailPage />
-                </Suspense>
-              }
-            />
-            <Route
-              path="visitor-leads"
-              element={
-                <Suspense fallback={<PageLoader />}>
-                  <AdminLeads />
                 </Suspense>
               }
             />

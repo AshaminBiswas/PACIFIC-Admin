@@ -46,7 +46,7 @@ import {
 } from "recharts";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import { upApi } from "../../api/upApi";
-import { UPPresentationModal } from "./components/UPPresentationModal";
+const UPPresentationModal = React.lazy(() => import("./components/UPPresentationModal").then((m) => ({ default: m.UPPresentationModal })));
 import { AddEditExpenseModal } from "./components/AddEditExpenseModal";
 import { ExpenseDetailModal } from "./components/ExpenseDetailModal";
 import { ReconcileCashModal } from "./components/ReconcileCashModal";
@@ -1275,14 +1275,18 @@ export default function UPExpensesPage() {
       />
 
       {/* 5. Executive Presentation Modal */}
-      <UPPresentationModal
-        isOpen={isPresentationModalOpen}
-        onClose={() => setIsPresentationModalOpen(false)}
-        dashboardData={dashboardData}
-        periodLabel={datePreset.replace(/_/g, " ").toUpperCase()}
-        adminName={user?.firstName ? `${user.firstName} ${user.lastName || ""}` : "Super Admin"}
-        onExportExcel={handleExportExcel}
-      />
+      {isPresentationModalOpen && (
+        <React.Suspense fallback={null}>
+          <UPPresentationModal
+            isOpen={isPresentationModalOpen}
+            onClose={() => setIsPresentationModalOpen(false)}
+            dashboardData={dashboardData}
+            periodLabel={datePreset.replace(/_/g, " ").toUpperCase()}
+            adminName={user?.firstName ? `${user.firstName} ${user.lastName || ""}` : "Super Admin"}
+            onExportExcel={handleExportExcel}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }

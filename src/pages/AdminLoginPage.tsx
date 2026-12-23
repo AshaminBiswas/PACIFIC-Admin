@@ -231,7 +231,7 @@ export const AdminLoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#030213] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden">
+    <div className="min-h-[100dvh] bg-[#030213] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden">
       {/* Background Decorative Glows */}
       <div className="absolute top-1/4 -left-32 w-96 h-96 bg-[#7FB706]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-[#B5F823]/10 rounded-full blur-3xl pointer-events-none" />

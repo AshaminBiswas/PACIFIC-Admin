@@ -660,7 +660,7 @@ export default function DispatchStatusPage() {
                             <span className="text-[10px] text-gray-500 font-bold uppercase">03 Order</span>
                             {item.orderId ? (
                               <Link
-                                to={`/admin/dashboard/sales-orders/${item.orderId}`}
+                                to={item.piId ? `/admin/dashboard/proforma-invoices/${item.piId}` : '/admin/dashboard/invoices'}
                                 className="font-mono text-[11px] font-semibold text-amber-400 hover:underline truncate max-w-[120px]"
                                 title={`Sales Order: ${item.orderNumber}`}
                               >
@@ -901,7 +901,7 @@ export default function DispatchStatusPage() {
                         <span className="text-[10px] text-gray-500">Order:</span>
                         {item.orderId ? (
                           <Link
-                            to={`/admin/dashboard/sales-orders/${item.orderId}`}
+                            to={item.piId ? `/admin/dashboard/proforma-invoices/${item.piId}` : '/admin/dashboard/invoices'}
                             className="font-mono text-[11px] font-semibold text-amber-400 truncate max-w-[100px]"
                           >
                             {item.orderNumber || 'Order'}
@@ -1466,9 +1466,9 @@ export default function DispatchStatusPage() {
             plNumber: selectedDispatchForTimeline.packingListNumber,
           }}
           primaryDetailUrl={
-            selectedDispatchForTimeline.orderId
-              ? `/admin/dashboard/sales-orders/${selectedDispatchForTimeline.orderId}`
-              : undefined
+            selectedDispatchForTimeline.piId
+              ? `/admin/dashboard/proforma-invoices/${selectedDispatchForTimeline.piId}`
+              : '/admin/dashboard/invoices'
           }
         />
       )}

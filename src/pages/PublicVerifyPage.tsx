@@ -61,7 +61,7 @@ export default function PublicVerifyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070714] text-gray-100 flex flex-col items-center justify-between p-4 sm:p-8 font-sans selection:bg-[#7FB706]/30">
+    <div className="min-h-[100dvh] bg-[#070714] text-gray-100 flex flex-col items-center justify-between p-4 sm:p-8 font-sans selection:bg-[#7FB706]/30">
       {/* Top Header */}
       <header className="w-full max-w-4xl flex items-center justify-between py-4 border-b border-white/10">
         <div className="flex items-center gap-3">

@@ -49,7 +49,7 @@ import HardwareInwardModal from '../../components/hardware/HardwareInwardModal';
 import HardwareIssueModal from '../../components/hardware/HardwareIssueModal';
 import HardwareAdjustModal from '../../components/hardware/HardwareAdjustModal';
 import HardwareLedgerModal from '../../components/hardware/HardwareLedgerModal';
-import HardwareReportsModal from '../../components/hardware/HardwareReportsModal';
+const HardwareReportsModal = React.lazy(() => import('../../components/hardware/HardwareReportsModal'));
 import HardwareVendorsModal from '../../components/hardware/HardwareVendorsModal';
 import BranchManagerModal from '../../components/hardware/BranchManagerModal';
 import EditHardwareModal from '../../components/hardware/EditHardwareModal';
@@ -1494,16 +1494,20 @@ export default function HardwareInventoryPage() {
         initialItemId={activeItem?.id}
       />
 
-      <HardwareReportsModal
-        isOpen={isReportsModalOpen}
-        onClose={() => setIsReportsModalOpen(false)}
-        branches={branches}
-        items={items}
-        vendors={vendors}
-        initialBranch={selectedBranch}
-        initialMaterial={selectedMaterial}
-        initialStatus={selectedStatus}
-      />
+      {isReportsModalOpen && (
+        <React.Suspense fallback={null}>
+          <HardwareReportsModal
+            isOpen={isReportsModalOpen}
+            onClose={() => setIsReportsModalOpen(false)}
+            branches={branches}
+            items={items}
+            vendors={vendors}
+            initialBranch={selectedBranch}
+            initialMaterial={selectedMaterial}
+            initialStatus={selectedStatus}
+          />
+        </React.Suspense>
+      )}
 
       <HardwareVendorsModal
         isOpen={isVendorsModalOpen}

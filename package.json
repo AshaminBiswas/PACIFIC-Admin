@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test:mail": "npx tsx src/pages/mail/mail.frontend.tests.ts"
+    "test:mail": "npx tsx src/tests/mail.frontend.tests.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",
@@ -38,11 +38,9 @@
     "browser-image-compression": "^2.0.2",
     "dompurify": "^3.4.14",
     "lucide-react": "^0.475.0",
-    "motion": "^13.4.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.4",
-    "react-simple-wysiwyg": "^3.4.1",
     "recharts": "^2.15.0",
     "xlsx": "^0.18.5"
   },

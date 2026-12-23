@@ -45,7 +45,8 @@ import AdjustMovementModal from '../../components/inventory/AdjustMovementModal'
 import CreateBoardModal from '../../components/inventory/CreateBoardModal';
 import EditBoardModal from '../../components/inventory/EditBoardModal';
 import BoardLedgerModal from '../../components/inventory/BoardLedgerModal';
-import BoardReportsModal from '../../components/inventory/BoardReportsModal';
+const BoardReportsModal = React.lazy(() => import('../../components/inventory/BoardReportsModal'));
+import BoardStockMobileCards from '../../components/inventory/BoardStockMobileCards';
 
 const COMMON_SIZES = [
   '1220x2440mm (4x8ft)',
@@ -512,7 +513,26 @@ export default function BoardInventoryPage() {
 
       {/* 5. Master Data Table */}
       <div className="bg-[#09071a] border border-white/10 rounded-2xl overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
+        <BoardStockMobileCards
+          items={boards}
+          loading={loading}
+          loadingText="Loading board inventory records..."
+          emptyText="No board SKUs match the selected criteria."
+          onSelectInward={(b) => {
+            setActiveBoardItem(b);
+            setIsInwardModalOpen(true);
+          }}
+          onSelectIssue={(b) => {
+            setActiveBoardItem(b);
+            setIsIssueModalOpen(true);
+          }}
+          onOpenLedger={(b) => {
+            setActiveBoardItem(b);
+            setIsLedgerModalOpen(true);
+          }}
+          onDelete={handleDeleteBoard}
+        />
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#0f0c29] border-b border-white/10 text-gray-400 uppercase font-semibold tracking-wider">
               <tr>
@@ -902,12 +922,16 @@ export default function BoardInventoryPage() {
       />
 
       {/* Visual Reports & Excel/PDF Modal */}
-      <BoardReportsModal
-        isOpen={isReportsModalOpen}
-        onClose={() => setIsReportsModalOpen(false)}
-        boards={boards}
-        suppliers={suppliers}
-      />
+      {isReportsModalOpen && (
+        <React.Suspense fallback={null}>
+          <BoardReportsModal
+            isOpen={isReportsModalOpen}
+            onClose={() => setIsReportsModalOpen(false)}
+            boards={boards}
+            suppliers={suppliers}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }

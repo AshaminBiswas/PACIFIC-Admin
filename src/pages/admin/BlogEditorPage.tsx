@@ -1180,7 +1180,7 @@ export default function BlogEditorPage() {
                 onClick={() => setShowSettingsDrawer(false)}
               />
               <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10 z-10">
-                <div className="w-screen max-w-md bg-[#121226] border-l border-white/10 shadow-2xl p-4 sm:p-6 overflow-y-auto">
+                <div className="w-full max-w-md bg-[#121226] border-l border-white/10 shadow-2xl p-4 sm:p-6 overflow-y-auto">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
                       <SlidersHorizontal className="w-4 h-4 text-[#7FB706]" />

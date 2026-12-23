@@ -35,7 +35,8 @@ import StockInwardModal from '../../components/inventory/StockInwardModal';
 import StockIssueModal from '../../components/inventory/StockIssueModal';
 import AdjustMovementModal from '../../components/inventory/AdjustMovementModal';
 import BoardLedgerModal from '../../components/inventory/BoardLedgerModal';
-import BoardReportsModal from '../../components/inventory/BoardReportsModal';
+const BoardReportsModal = React.lazy(() => import('../../components/inventory/BoardReportsModal'));
+import BoardStockMobileCards from '../../components/inventory/BoardStockMobileCards';
 import EditBoardModal from '../../components/inventory/EditBoardModal';
 
 const COMMON_SIZES = [
@@ -546,7 +547,34 @@ export default function UmpInventoryPage() {
           Fields: "S.No, D.No, Opening Stock, Record, Issue, ClosingStock, Remarks"
       */}
       <div className="bg-[#09071a] border border-white/10 rounded-2xl overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
+        <BoardStockMobileCards
+          items={boards}
+          loading={loading}
+          loadingText="Loading Urinal Partition records..."
+          emptyText="No UMP partition SKUs found"
+          emptyActionLabel="+ Add First UMP SKU"
+          onEmptyAction={() =>
+            navigate(
+              `/admin/dashboard/inventory/boards/new?category=URINAL_PARTITION_UMP&warehouse=${
+                selectedWarehouse !== 'ALL' ? selectedWarehouse : 'DELHI'
+              }`
+            )
+          }
+          onSelectInward={(b) => {
+            setActiveBoardItem(b);
+            setIsInwardModalOpen(true);
+          }}
+          onSelectIssue={(b) => {
+            setActiveBoardItem(b);
+            setIsIssueModalOpen(true);
+          }}
+          onOpenLedger={(b) => {
+            setActiveBoardItem(b);
+            setIsLedgerModalOpen(true);
+          }}
+          onDelete={handleDeleteBoard}
+        />
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#0f0c29] border-b border-white/10 text-gray-400 uppercase font-semibold tracking-wider">
               <tr>
@@ -871,12 +899,16 @@ export default function UmpInventoryPage() {
         suppliers={suppliers}
       />
 
-      <BoardReportsModal
-        isOpen={isReportsModalOpen}
-        onClose={() => setIsReportsModalOpen(false)}
-        boards={boards}
-        suppliers={suppliers}
-      />
+      {isReportsModalOpen && (
+        <React.Suspense fallback={null}>
+          <BoardReportsModal
+            isOpen={isReportsModalOpen}
+            onClose={() => setIsReportsModalOpen(false)}
+            boards={boards}
+            suppliers={suppliers}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }

@@ -211,7 +211,51 @@ export default function AdminCatalogs() {
           </button>
         </div>
       ) : (
-        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+        <>
+          <div className="md:hidden space-y-3">
+            {catalogs.map((cat) => (
+              <div key={cat.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+                      {cat.thumbnail_url ? (
+                        <img src={cat.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                      ) : cat.file_type === "pdf" ? (
+                        <FileText className="w-5 h-5 text-red-400" />
+                      ) : (
+                        <ImageIcon className="w-5 h-5 text-blue-400" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-white font-semibold text-sm truncate">{cat.title}</p>
+                      <p className="text-gray-400 text-xs truncate">
+                        {cat.document_type || 'Catalog'} · {cat.file_type.toUpperCase()} · {formatFileSize(cat.file_size)}
+                      </p>
+                    </div>
+                  </div>
+                  <button onClick={() => toggle(cat)} className="shrink-0 min-h-[36px] flex items-center">
+                    {cat.published ? (
+                      <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 bg-green-500/15 text-green-400 rounded-full">
+                        <Eye className="w-3 h-3" /> Live
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 bg-gray-500/15 text-gray-400 rounded-full">
+                        <EyeOff className="w-3 h-3" /> Draft
+                      </span>
+                    )}
+                  </button>
+                </div>
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                  <button onClick={() => startEdit(cat)} className="min-w-[40px] min-h-[40px] px-2.5 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 text-gray-200"><Pencil className="w-3.5 h-3.5" />Edit</button>
+                  <button onClick={() => setPreviewCatalog(cat)} className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 text-gray-300" aria-label="Preview"><Eye className="w-4 h-4" /></button>
+                  <a href={cat.file_url} download target="_blank" rel="noopener noreferrer" className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 text-gray-300" aria-label="Download"><Download className="w-4 h-4" /></a>
+                  <button onClick={() => del(cat.id)} className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400" aria-label="Delete"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -304,6 +348,7 @@ export default function AdminCatalogs() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* Upload Modal */}

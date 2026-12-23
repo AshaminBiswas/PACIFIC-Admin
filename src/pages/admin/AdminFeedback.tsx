@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { Download, Search, Trash2 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 
 export default function AdminFeedback() {
   const [feedbackList, setFeedbackList] = useState<any[]>([]);
@@ -119,8 +118,46 @@ export default function AdminFeedback() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+      {/* Mobile Card List */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center text-sm text-gray-500">Loading feedback...</div>
+        ) : filteredFeedback.length === 0 ? (
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center text-sm text-gray-500">No feedback found.</div>
+        ) : (
+          filteredFeedback.map((item) => (
+            <div key={item.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-white truncate">{item.name}</p>
+                  {item.company && <p className="text-xs text-gray-400 truncate">{item.company}</p>}
+                </div>
+                <div className="flex items-center gap-0.5 text-[#F59E0B] shrink-0">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <svg key={i} viewBox="0 0 24 24" className="w-3.5 h-3.5" fill={i < item.stars ? "currentColor" : "none"} stroke={i < item.stars ? "currentColor" : "#4B5563"} strokeWidth={1.5}>
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                  ))}
+                </div>
+              </div>
+              <p className="text-xs text-gray-300 leading-relaxed">{item.message || "-"}</p>
+              <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                <span className="text-xs text-gray-500">{new Date(item.created_at).toLocaleDateString()}</span>
+                <button
+                  onClick={() => handleDelete(item.id)}
+                  className="min-w-[44px] min-h-[40px] px-3 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-xl transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-gray-300">
             <thead className="bg-white/5 text-gray-400 uppercase text-xs">

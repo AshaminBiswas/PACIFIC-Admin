@@ -374,8 +374,66 @@ export const DailySalesPurchasePage: React.FC = () => {
           </div>
         </div>
 
+        {/* Mobile Card View (< md) */}
+        <div className="md:hidden mt-4 divide-y divide-slate-800/80 rounded-xl border border-slate-800 bg-slate-950/40">
+          {isLoading ? (
+            <div className="py-10 text-center text-xs text-slate-400">Loading daily entries...</div>
+          ) : items.length === 0 ? (
+            <div className="py-10 px-4 text-center text-xs text-slate-500">No daily entries found.</div>
+          ) : (
+            items.map((item) => {
+              const partyName =
+                item.partyName ||
+                item.customer?.party?.tradeName ||
+                item.customer?.party?.legalName ||
+                item.vendor?.party?.tradeName ||
+                item.vendor?.party?.legalName ||
+                (item.type === 'SALES' ? 'Direct Customer' : 'Direct Supplier');
+              return (
+                <div key={item.id} className="p-3.5 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
+                            item.type === 'SALES'
+                              ? 'bg-lime-500/10 text-lime-400 border border-lime-500/20'
+                              : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                          }`}
+                        >
+                          {item.type}
+                        </span>
+                        <span className="font-mono text-slate-300">{formatDate(item.entryDate)}</span>
+                        {item.referenceNo && <span className="font-mono text-slate-400">#{item.referenceNo}</span>}
+                      </div>
+                      <p className="font-semibold text-white truncate mt-1">{partyName}</p>
+                      {item.description && <p className="text-[11px] text-slate-400 line-clamp-1">{item.description}</p>}
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className={`font-mono font-bold text-sm ${item.type === 'SALES' ? 'text-lime-400' : 'text-amber-400'}`}>
+                        {formatCurrency(item.totalAmount)}
+                      </p>
+                      <span className="text-[10px] text-slate-400">{item.paymentStatus}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-800/70">
+                    <span className="text-[11px] text-slate-400">{item.paymentMode || 'CASH'} · {item.category || 'General'}</span>
+                    <div className="flex items-center gap-1.5">
+                      {item.items && Array.isArray(item.items) && item.items.length > 0 && (
+                        <button type="button" onClick={() => setSelectedViewItem(item)} className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-lg bg-slate-800 text-cyan-400" title="View line items"><Eye className="w-4 h-4" /></button>
+                      )}
+                      <button type="button" onClick={() => handleEdit(item)} className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-lg bg-slate-800 text-lime-400" title="Edit entry"><Edit2 className="w-4 h-4" /></button>
+                      <button type="button" onClick={() => handleDelete(item.id)} className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-lg bg-rose-950/40 text-rose-400" title="Delete entry"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
         {/* Transactions Table */}
-        <div className="overflow-x-auto mt-4">
+        <div className="hidden md:block overflow-x-auto mt-4">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 font-semibold">

@@ -8,6 +8,7 @@ export interface DashboardOverviewStats {
   erpStats: {
     customers: number;
     quotations: number;
+    proformaInvoices: number;
     orders: number;
     invoices: number;
   };
@@ -21,19 +22,16 @@ export function useOverviewStatsQuery() {
         products: 0,
         blogs: 0,
         solutions: 0,
-        gallery: 0,
         hero_images: 0,
-        core_services: 0,
         page_banners: 0,
         catalogs: 0,
         contact_queries: 0,
         feedback: 0,
         faqs: 0,
-        leads: 0,
       };
 
       // 1. Fetch ERP + CMS stats from backend in a single request
-      let erpStats = { customers: 0, quotations: 0, orders: 0, invoices: 0 };
+      let erpStats = { customers: 0, quotations: 0, proformaInvoices: 0, orders: 0, invoices: 0 };
       let hasBackendCmsCounts = false;
       try {
         const statsRes = await dashboardApi.getStats();
@@ -52,7 +50,8 @@ export function useOverviewStatsQuery() {
 
         erpStats = {
           customers: customerCount || 0,
-          quotations: statsData?.totalQuotations || 0,
+          quotations: statsData?.totalSalesQuotations || statsData?.totalQuotations || 0,
+          proformaInvoices: statsData?.totalProformaInvoices || 0,
           orders: statsData?.totalProjects || 0,
           invoices: statsData?.totalInvoices || 0,
         };
@@ -77,7 +76,6 @@ export function useOverviewStatsQuery() {
           { key: 'contact_queries', table: 'leads' },
           { key: 'feedback', table: 'testimonials' },
           { key: 'faqs', table: 'faqs' },
-          { key: 'leads', table: 'visitor_leads' },
         ];
 
         try {
@@ -102,7 +100,8 @@ export function useOverviewStatsQuery() {
 
       return { counts, erpStats };
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes fresh
-    gcTime: 30 * 60 * 1000,
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 15,
+    retry: 1,
   });
 }

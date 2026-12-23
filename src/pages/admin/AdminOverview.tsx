@@ -1,252 +1,237 @@
-import { Link } from "react-router-dom";
-import { useOverviewStatsQuery } from "@/hooks/queries/useDashboardQuery";
+import { Link } from 'react-router-dom';
 import {
-  Package, FileText, Lightbulb, ImageIcon, MonitorPlay, Layers,
-  LayoutTemplate, MessageSquare, Star, HelpCircle, Users, FileDown,
-  ArrowRight, TrendingUp, ShoppingBag, Receipt, Truck, CreditCard,
-  Briefcase, QrCode, Building2, BarChart3, FileSpreadsheet, Zap
-} from "lucide-react";
-import { ReportingPeriodBar } from "../../components/reporting/ReportingPeriodBar";
-import { useReportingPeriod } from "../../context/ReportingPeriodContext";
+  Package,
+  FileText,
+  Lightbulb,
+  MonitorPlay,
+  LayoutTemplate,
+  FileDown,
+  MessageSquare,
+  Star,
+  HelpCircle,
+  Users,
+  Receipt,
+  MapPin,
+  BarChart3,
+  Plus,
+  ArrowRight,
+  RefreshCw,
+} from 'lucide-react';
+import { useOverviewStatsQuery } from '../../hooks/queries/useDashboardQuery';
+
+interface OverviewKpiCard {
+  label: string;
+  value: number;
+  sub: string;
+  to: string;
+  icon: typeof Users;
+  accent: string;
+  bg: string;
+  border: string;
+}
+
+interface CmsTile {
+  label: string;
+  to: string;
+  icon: typeof Package;
+  color: string;
+  bg: string;
+  countKey?: string;
+  badgeText?: string;
+}
+
+const CMS_TILES: CmsTile[] = [
+  { label: 'Products & Models', to: '/admin/dashboard/products', icon: Package, color: 'text-[#7FB706]', bg: 'bg-[#7FB706]/10', countKey: 'products' },
+  { label: 'Blogs & Articles', to: '/admin/dashboard/blogs', icon: FileText, color: 'text-sky-400', bg: 'bg-sky-500/10', countKey: 'blogs' },
+  { label: 'Solutions CMS', to: '/admin/dashboard/solutions', icon: Lightbulb, color: 'text-amber-400', bg: 'bg-amber-500/10', countKey: 'solutions' },
+  { label: 'Hero Sliders', to: '/admin/dashboard/hero', icon: MonitorPlay, color: 'text-cyan-400', bg: 'bg-cyan-500/10', countKey: 'hero_images' },
+  { label: 'Page Banners', to: '/admin/dashboard/page-banners', icon: LayoutTemplate, color: 'text-indigo-400', bg: 'bg-indigo-500/10', countKey: 'page_banners' },
+  { label: 'Location Pages', to: '/admin/dashboard/locations', icon: MapPin, color: 'text-teal-400', bg: 'bg-teal-500/10', badgeText: 'SEO' },
+  { label: 'PDF Catalogs', to: '/admin/dashboard/catalogs', icon: FileDown, color: 'text-orange-400', bg: 'bg-orange-500/10', countKey: 'catalogs' },
+  { label: 'Contact Queries', to: '/admin/dashboard/contact-queries', icon: MessageSquare, color: 'text-emerald-400', bg: 'bg-emerald-500/10', countKey: 'contact_queries' },
+  { label: 'Testimonials', to: '/admin/dashboard/feedback', icon: Star, color: 'text-yellow-400', bg: 'bg-yellow-500/10', countKey: 'feedback' },
+  { label: 'FAQs', to: '/admin/dashboard/faq', icon: HelpCircle, color: 'text-pink-400', bg: 'bg-pink-500/10', countKey: 'faqs' },
+];
 
 export default function AdminOverview() {
-  const { resolvedPeriod } = useReportingPeriod();
-  const { data, isLoading: loading } = useOverviewStatsQuery();
-
-  const counts = data?.counts || {
-    products: 0,
-    blogs: 0,
-    solutions: 0,
-    gallery: 0,
-    hero_images: 0,
-    core_services: 0,
-    page_banners: 0,
-    catalogs: 0,
-    contact_queries: 0,
-    feedback: 0,
-    faqs: 0,
-    leads: 0,
-  };
-
+  const { data, isLoading: loading, isFetching, refetch } = useOverviewStatsQuery();
+  const counts = data?.counts || {};
   const erpStats = data?.erpStats || {
     customers: 0,
     quotations: 0,
+    proformaInvoices: 0,
     orders: 0,
     invoices: 0,
   };
 
-  const allCards = [
-    { label: "Services", count: counts.products, icon: Package, color: "#7FB706", path: "/admin/dashboard/products" },
-    { label: "Blog Posts", count: counts.blogs, icon: FileText, color: "#3B82F6", path: "/admin/dashboard/blogs" },
-    { label: "Solutions", count: counts.solutions, icon: Lightbulb, color: "#F59E0B", path: "/admin/dashboard/solutions" },
-    { label: "Hero Images", count: counts.hero_images, icon: MonitorPlay, color: "#8B5CF6", path: "/admin/dashboard/hero" },
-    { label: "Page Banners", count: counts.page_banners, icon: LayoutTemplate, color: "#10B981", path: "/admin/dashboard/page-banners" },
-    { label: "Catalogs", count: counts.catalogs, icon: FileDown, color: "#F97316", path: "/admin/dashboard/catalogs" },
-    { label: "Contact Queries", count: counts.contact_queries, icon: MessageSquare, color: "#EF4444", path: "/admin/dashboard/contact-queries" },
-    { label: "Feedback", count: counts.feedback, icon: Star, color: "#FBBF24", path: "/admin/dashboard/feedback" },
-    { label: "FAQ", count: counts.faqs, icon: HelpCircle, color: "#A78BFA", path: "/admin/dashboard/faq" },
-    { label: "Visitor Leads", count: counts.leads, icon: Users, color: "#14B8A6", path: "/admin/dashboard/leads" },
+  const erpCards: OverviewKpiCard[] = [
+    {
+      label: 'B2B Customers',
+      value: erpStats.customers,
+      sub: 'Active directory & ledger',
+      to: '/admin/dashboard/customers',
+      icon: Users,
+      accent: 'text-sky-400',
+      bg: 'bg-sky-500/10',
+      border: 'hover:border-sky-500/30',
+    },
+    {
+      label: 'Sales Quotations',
+      value: erpStats.quotations,
+      sub: 'Proposals & follow-ups',
+      to: '/admin/dashboard/sales-quotations',
+      icon: FileText,
+      accent: 'text-amber-400',
+      bg: 'bg-amber-500/10',
+      border: 'hover:border-amber-500/30',
+    },
+    {
+      label: 'Proforma Invoices',
+      value: erpStats.proformaInvoices,
+      sub: 'Advance & approval stage',
+      to: '/admin/dashboard/proforma-invoices',
+      icon: Receipt,
+      accent: 'text-purple-400',
+      bg: 'bg-purple-500/10',
+      border: 'hover:border-purple-500/30',
+    },
+    {
+      label: 'Invoices & Dues',
+      value: erpStats.invoices,
+      sub: 'Tax bills & collections',
+      to: '/admin/dashboard/invoices',
+      icon: Receipt,
+      accent: 'text-[#7FB706]',
+      bg: 'bg-[#7FB706]/10',
+      border: 'hover:border-[#7FB706]/30',
+    },
   ];
 
-  // Top 4 highlighted stats
-  const topStats = allCards.slice(0, 4);
-  const restCards = allCards.slice(4);
-
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-6">
+      {/* Compact Header & Quick Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Dashboard Overview</h1>
-          <p className="text-sm text-gray-500 mt-1">Monitor all content from one place</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Dashboard Overview</h1>
+          <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
+            Operations metrics and website content at a glance.
+          </p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-gray-500">
-          <TrendingUp className="w-4 h-4 text-[#7FB706]" />
-          <span>{allCards.reduce((sum, c) => sum + c.count, 0)} total items</span>
-        </div>
-      </div>
 
-      {/* Centralized Reporting Period Selector */}
-      <ReportingPeriodBar className="mb-6" />
-
-      {/* Enterprise Analytics Hub Hero Link */}
-      <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-lime-950/40 via-slate-900 to-emerald-950/40 border border-lime-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-lime-500/20 text-lime-400 border border-lime-500/30">
-            <BarChart3 className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white">Enterprise Reporting & Scalable Analytics Hub</h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-500 text-slate-950">
-                10k-User Ready
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Active Period: <strong className="text-lime-300">{resolvedPeriod.label}</strong> ({resolvedPeriod.startDateLocal} to {resolvedPeriod.endDateLocal}). Synchronized across all financial cards.
-            </p>
-          </div>
-        </div>
-        <Link
-          to="/admin/dashboard/analytics"
-          className="self-start md:self-auto px-4 py-2 rounded-xl text-xs font-bold bg-lime-500 hover:bg-lime-400 text-slate-950 shadow-md shadow-lime-500/20 flex items-center gap-2 transition-all shrink-0"
-        >
-          <span>Open Full Analytics</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-
-      {/* Section: Enterprise ERP Operations */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-[#7FB706] uppercase tracking-wider">Enterprise Operations (Live API)</h2>
-          <span className="text-[11px] text-gray-500 font-mono">PACIFIC-Backend :5001</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
-            to="/admin/dashboard/customers"
-            className="group bg-gradient-to-br from-white/[0.07] to-white/[0.02] border border-white/10 rounded-2xl p-5 hover:border-[#7FB706]/40 hover:bg-white/[0.09] transition-all"
+            to="/admin/dashboard/sales-quotations/new"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[#7FB706] hover:bg-[#6ca305] text-[#030213] font-bold text-xs transition-colors"
           >
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-11 h-11 rounded-xl bg-[#7FB706]/20 flex items-center justify-center">
-                <Users className="w-5 h-5 text-[#7FB706]" />
-              </div>
-              <span className="text-3xl font-black text-white">{loading ? "—" : erpStats.customers}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="text-gray-300 text-sm font-medium">B2B Customers</p>
-              <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-[#7FB706] group-hover:translate-x-0.5 transition-all" />
-            </div>
+            <Plus className="w-4 h-4" />
+            <span>New Quotation</span>
           </Link>
-
           <Link
-            to="/admin/dashboard/sales-quotations"
-            className="group bg-gradient-to-br from-white/[0.07] to-white/[0.02] border border-white/10 rounded-2xl p-5 hover:border-blue-500/40 hover:bg-white/[0.09] transition-all"
+            to="/admin/dashboard/proforma-invoices/new"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs transition-colors"
           >
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-11 h-11 rounded-xl bg-blue-500/20 flex items-center justify-center">
-                <FileText className="w-5 h-5 text-blue-400" />
-              </div>
-              <span className="text-3xl font-black text-white">{loading ? "—" : erpStats.quotations}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="text-gray-300 text-sm font-medium">Sales Quotations</p>
-              <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
-            </div>
+            <Plus className="w-4 h-4 text-[#7FB706]" />
+            <span>New PI</span>
           </Link>
-
           <Link
-            to="/admin/dashboard/proforma-invoices"
-            className="group bg-gradient-to-br from-white/[0.07] to-white/[0.02] border border-white/10 rounded-2xl p-5 hover:border-emerald-500/40 hover:bg-white/[0.09] transition-all"
+            to="/admin/dashboard/analytics"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 font-semibold text-xs transition-colors"
           >
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-11 h-11 rounded-xl bg-emerald-500/20 flex items-center justify-center">
-                <Receipt className="w-5 h-5 text-emerald-400" />
-              </div>
-              <span className="text-3xl font-black text-white">{loading ? "—" : erpStats.quotations}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="text-gray-300 text-sm font-medium">Proforma Invoices</p>
-              <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all" />
-            </div>
+            <BarChart3 className="w-4 h-4 text-sky-400" />
+            <span>Analytics</span>
           </Link>
-
-          <Link
-            to="/admin/dashboard/payments"
-            className="group bg-gradient-to-br from-white/[0.07] to-white/[0.02] border border-white/10 rounded-2xl p-5 hover:border-purple-500/40 hover:bg-white/[0.09] transition-all"
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            title="Refresh overview metrics"
+            aria-label="Refresh overview metrics"
+            className="inline-flex items-center justify-center p-2.5 min-h-[42px] min-w-[42px] rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition-colors disabled:opacity-50"
           >
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-11 h-11 rounded-xl bg-purple-500/20 flex items-center justify-center">
-                <CreditCard className="w-5 h-5 text-purple-400" />
-              </div>
-              <span className="text-3xl font-black text-white">{loading ? "—" : erpStats.invoices}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="text-gray-300 text-sm font-medium">Invoices & Dues</p>
-              <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-purple-400 group-hover:translate-x-0.5 transition-all" />
-            </div>
-          </Link>
+            <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin text-[#7FB706]' : ''}`} />
+          </button>
         </div>
       </div>
 
-      {/* Section: Website CMS */}
-      <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Website & Content CMS</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {topStats.map((card) => (
+      {/* Band 1: Enterprise Operations */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-gray-400">
+            Enterprise Operations
+          </h2>
           <Link
-            key={card.label}
-            to={card.path}
-            className="group bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-white/20 hover:bg-white/[0.07] transition-all"
+            to="/admin/dashboard/analytics"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#7FB706] hover:underline"
           >
-            <div className="flex items-center justify-between mb-3">
-              <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center"
-                style={{ backgroundColor: `${card.color}20` }}
-              >
-                <card.icon className="w-5 h-5" style={{ color: card.color }} />
-              </div>
-              <span className="text-3xl font-black text-white">
-                {loading ? "—" : card.count}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="text-gray-400 text-sm font-medium">{card.label}</p>
-              <ArrowRight className="w-4 h-4 text-gray-600 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
-            </div>
+            <span>Open Reports</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-        ))}
-      </div>
+        </div>
 
-      {/* All Sections Grid */}
-      <h2 className="text-base font-bold text-white mb-3">All Sections</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-        {restCards.map((card) => (
-          <Link
-            key={card.label}
-            to={card.path}
-            className="group flex items-center gap-3 bg-white/[0.03] border border-white/5 rounded-xl px-4 py-3.5 hover:border-white/15 hover:bg-white/5 transition-all"
-          >
-            <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-              style={{ backgroundColor: `${card.color}15` }}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {erpCards.map((card) => (
+            <Link
+              key={card.label}
+              to={card.to}
+              className={`bg-white/[0.04] border border-white/10 ${card.border} rounded-2xl p-4 sm:p-5 transition-all hover:bg-white/[0.06] group`}
             >
-              <card.icon className="w-4 h-4" style={{ color: card.color }} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-300 truncate">{card.label}</p>
-              <p className="text-xs text-gray-500">{loading ? "—" : card.count} items</p>
-            </div>
-            <ArrowRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-white shrink-0 transition-colors" />
-          </Link>
-        ))}
-      </div>
-
-      {/* Quick Start Guide */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Quick Start</h2>
-        <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-gray-400 text-sm">
-          <p>
-            ✅ Start with <strong className="text-white">Hero Images</strong> and{" "}
-            <strong className="text-white">Page Banners</strong> so your key pages have the right visual assets first.
-          </p>
-          <p>
-            🧩 Then update core content in <strong className="text-white">Services</strong>,{" "}
-            <strong className="text-white">Solutions</strong>, and <strong className="text-white">Blogs</strong>.
-          </p>
-          <p>
-            📤 Upload images while editing — files are stored in Supabase Storage and linked automatically.
-          </p>
-          <p>
-            🔒 Use the publish toggle to control what appears on the live website.
-          </p>
-          <p>
-            💬 Review <strong className="text-white">Contact Queries</strong> and{" "}
-            <strong className="text-white">Feedback</strong> regularly to prioritize follow-ups.
-          </p>
-          <p>
-            🌐 Use <strong className="text-white">"View Site"</strong> in the top bar to verify updates on the public site.
-          </p>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className={`w-9 h-9 rounded-xl ${card.bg} ${card.accent} flex items-center justify-center shrink-0`}>
+                  <card.icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                </div>
+                <span className="text-2xl sm:text-3xl font-bold text-white tabular-nums">
+                  {loading ? '—' : card.value}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm font-semibold text-white group-hover:text-[#7FB706] transition-colors truncate">
+                {card.label}
+              </p>
+              <p className="text-[11px] text-gray-500 mt-0.5 truncate">{card.sub}</p>
+            </Link>
+          ))}
         </div>
-      </div>
+      </section>
+
+      {/* Band 2: Website CMS */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-gray-400">
+            Website CMS
+          </h2>
+          <span className="text-[11px] text-gray-500">Live public site content</span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {CMS_TILES.map((tile) => {
+            const countValue = tile.countKey ? counts[tile.countKey] ?? 0 : null;
+            return (
+              <Link
+                key={tile.to}
+                to={tile.to}
+                className="flex items-center justify-between gap-3 p-3.5 sm:p-4 min-h-[60px] rounded-xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 transition-all group"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className={`w-8 h-8 rounded-lg ${tile.bg} ${tile.color} flex items-center justify-center shrink-0`}>
+                    <tile.icon className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs font-medium text-gray-200 group-hover:text-white truncate">
+                    {tile.label}
+                  </span>
+                </div>
+                {tile.badgeText ? (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-gray-400 shrink-0">
+                    {tile.badgeText}
+                  </span>
+                ) : (
+                  <span className="text-sm font-bold text-white tabular-nums shrink-0">
+                    {loading ? '—' : countValue}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

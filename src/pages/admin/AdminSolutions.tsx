@@ -4,7 +4,7 @@ import { supabase, uploadImage } from "@/lib/supabase";
 import { useAdminSolutions } from "@/lib/hooks";
 import type { Solution } from "@/lib/database.types";
 import { Plus, Pencil, Trash2, X, Upload, Eye, EyeOff, Maximize2, Minimize2 } from "lucide-react";
-import Editor from "react-simple-wysiwyg";
+import SimpleHtmlEditor from "@/components/ui/SimpleHtmlEditor";
 import type { ProductColor } from "@/lib/database.types";
 
 function toSlug(t: string) { return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
@@ -154,7 +154,7 @@ export default function AdminSolutions() {
               <div>
                 <label className="block text-sm text-gray-300 mb-1">Description <span className="text-xs text-gray-500">(bold, italic, lists, headings — drag corner to resize)</span></label>
                 <div className="bg-[#0a0a1a] border border-white/10 rounded-xl overflow-auto resize-y min-h-[200px] max-h-[800px] flex flex-col [&_.rsw-editor]:flex-1 [&_.rsw-editor]:text-white [&_.rsw-toolbar]:bg-white/5 [&_.rsw-toolbar]:border-b [&_.rsw-toolbar]:border-white/10 [&_.rsw-btn]:text-gray-300 hover:[&_.rsw-btn]:text-white [&_.rsw-btn[data-active='true']]:bg-[#7FB706] [&_.rsw-btn[data-active='true']]:text-white">
-                  <Editor value={form.description || ""} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+                <SimpleHtmlEditor value={form.description || ""} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} minHeight="180px" />
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -173,7 +173,7 @@ export default function AdminSolutions() {
               <div className="border-t border-white/5 pt-4">
                 <label className="block text-sm font-semibold text-white mb-1">Bottom Description <span className="text-xs font-normal text-gray-500">(shown below features — drag corner to resize)</span></label>
                 <div className="bg-[#0a0a1a] border border-white/10 rounded-xl overflow-auto resize-y min-h-[150px] max-h-[600px] flex flex-col [&_.rsw-editor]:flex-1 [&_.rsw-editor]:text-white [&_.rsw-toolbar]:bg-white/5 [&_.rsw-toolbar]:border-b [&_.rsw-toolbar]:border-white/10 [&_.rsw-btn]:text-gray-300 hover:[&_.rsw-btn]:text-white [&_.rsw-btn[data-active='true']]:bg-[#7FB706] [&_.rsw-btn[data-active='true']]:text-white">
-                  <Editor value={form.bottom_description || ""} onChange={(e) => setForm((f) => ({ ...f, bottom_description: e.target.value }))} />
+                <SimpleHtmlEditor value={form.bottom_description || ""} onChange={(e) => setForm((f) => ({ ...f, bottom_description: e.target.value }))} minHeight="140px" />
                 </div>
                 <p className="text-xs text-gray-500 mt-1">Additional paragraphs, bullet points, or disclaimers shown after the features section.</p>
               </div>

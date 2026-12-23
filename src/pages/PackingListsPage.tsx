@@ -822,7 +822,7 @@ export default function PackingListsPage() {
           }}
           primaryDetailUrl={
             selectedPlForTimeline.order?.id
-              ? `/admin/dashboard/sales-orders/${selectedPlForTimeline.order.id}`
+              ? '/admin/dashboard/invoices'
               : undefined
           }
         />

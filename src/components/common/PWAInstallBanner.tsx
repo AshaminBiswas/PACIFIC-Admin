@@ -17,7 +17,7 @@ export const PWAInstallBanner: React.FC<PWAInstallBannerProps> = ({
   if (isInstalled || isDismissed) return null;
 
   return (
-    <div className="lg:hidden fixed bottom-20 left-3 right-3 z-40 animate-in slide-in-from-bottom duration-300">
+    <div className="lg:hidden fixed bottom-24 left-3 right-3 z-40 animate-in slide-in-from-bottom duration-300">
       <div className="bg-[#0e0c28]/95 backdrop-blur-xl border border-[#7FB706]/30 rounded-2xl p-3 shadow-2xl shadow-black/60 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#7FB706] to-[#B5F823] p-0.5 flex items-center justify-center shrink-0 shadow-md shadow-[#7FB706]/20">

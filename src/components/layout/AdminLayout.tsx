@@ -58,6 +58,8 @@ export const AdminLayout: React.FC = () => {
   const warningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
+  const showTimeoutWarningRef = useRef(false);
+  showTimeoutWarningRef.current = showTimeoutWarning;
 
   // ── Logout Handler ──────────────────────────────────────
   const handleLogout = useCallback(async () => {
@@ -73,7 +75,9 @@ export const AdminLayout: React.FC = () => {
   // ── Inactivity Timer Reset ──────────────────────────────
   const resetInactivityTimer = useCallback(() => {
     lastActivityRef.current = Date.now();
-    setShowTimeoutWarning(false);
+    if (showTimeoutWarningRef.current) {
+      setShowTimeoutWarning(false);
+    }
 
     if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
     if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
@@ -113,9 +117,9 @@ export const AdminLayout: React.FC = () => {
     ];
 
     const onActivity = () => {
-      if (!showTimeoutWarning) {
-        resetInactivityTimer();
-      }
+      if (showTimeoutWarningRef.current) return;
+      if (Date.now() - lastActivityRef.current < 1000) return;
+      resetInactivityTimer();
     };
 
     resetInactivityTimer();
@@ -159,7 +163,7 @@ export const AdminLayout: React.FC = () => {
   const currentTitle = allNavItems.find((i) => isActive(i.path))?.name || 'Dashboard';
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#0a0a1a] text-white">
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[#0a0a1a] text-white">
       {/* Decoupled Collapsible Sidebar */}
       <AdminSidebar
         isOpen={sidebarOpen}
@@ -204,7 +208,7 @@ export const AdminLayout: React.FC = () => {
       </div>
 
       {/* Mobile Bottom Navigation Dock (< lg) */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 bg-[#030213]/95 backdrop-blur-lg border-t border-white/10 z-40 px-2 py-2 flex items-center justify-around">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 bg-[#030213]/95 backdrop-blur-lg border-t border-white/10 z-40 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around">
         {(() => {
           const dockItems = (() => {
             switch (user?.role) {
@@ -297,7 +301,7 @@ export const AdminLayout: React.FC = () => {
                   aria-label={item.name}
                 >
                   <div
-                    className={`w-13 h-13 rounded-2xl flex items-center justify-center shadow-lg group-active:scale-95 transition-all p-3 ${
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg group-active:scale-95 transition-all p-2.5 ${
                       active
                         ? 'bg-gradient-to-tr from-[#8fd307] to-[#d4ff4d] text-[#030213] ring-2 ring-[#B5F823] shadow-[#7FB706]/60'
                         : 'bg-gradient-to-tr from-[#7FB706] to-[#B5F823] text-[#030213] shadow-[#7FB706]/40'
@@ -387,7 +391,7 @@ export const AdminLayout: React.FC = () => {
 
       {/* Follow-Up Reminder Alarm Floating Toast */}
       {activeAlarm && (
-        <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 max-w-sm w-full bg-[#030213] border-2 border-[#7FB706] rounded-2xl p-4 shadow-2xl shadow-[#7FB706]/25 animate-in slide-in-from-bottom-5">
+        <div className="fixed bottom-24 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 sm:max-w-sm bg-[#030213] border-2 border-[#7FB706] rounded-2xl p-4 shadow-2xl shadow-[#7FB706]/25 animate-in slide-in-from-bottom-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-[#7FB706]/20 text-[#B5F823] animate-pulse">

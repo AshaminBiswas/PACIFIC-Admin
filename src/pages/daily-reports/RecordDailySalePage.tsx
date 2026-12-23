@@ -511,7 +511,7 @@ export const RecordDailySalePage: React.FC<RecordDailySalePageProps> = ({ initia
   };
 
   return (
-    <div className="min-h-screen pb-20 animate-fade-in text-slate-100">
+    <div className="min-h-[100dvh] pb-20 animate-fade-in text-slate-100">
       {/* Top Breadcrumb & Navigation Bar */}
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-4">
         <div className="flex items-center gap-3">

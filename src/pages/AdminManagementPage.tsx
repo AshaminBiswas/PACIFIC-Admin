@@ -49,7 +49,7 @@ import {
 } from 'lucide-react';
 import { usersApi, rolesApi, activityLogsApi } from '../api/services';
 import { useAdminAuth } from '../context/AdminAuthContext';
-import { MailAdminModal } from '../components/mail/MailAdminModal';
+const MailAdminModal = React.lazy(() => import('../components/mail/MailAdminModal').then((m) => ({ default: m.MailAdminModal })));
 import type {
   AdminUserManagementItem,
   RoleManagementItem,
@@ -706,7 +706,7 @@ export default function AdminManagementPage() {
   }, [roles, userForm.roleIds]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 font-sans">
+    <div className="min-h-[100dvh] bg-slate-950 text-slate-100 p-4 md:p-8 font-sans">
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-emerald-500/90 backdrop-blur border border-emerald-400 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transition-all animate-bounce">
@@ -961,7 +961,56 @@ export default function AdminManagementPage() {
                 <p className="text-xs text-slate-500 mt-1">Try adjusting search or filters</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+                <div className="md:hidden divide-y divide-slate-800/70">
+                  {users.map((u) => {
+                    const isTargetSuper = u.role === 'SUPER_ADMIN' || u.roles?.some((r) => r.code === 'SUPER_ADMIN');
+                    const statusColor =
+                      u.status === 'ACTIVE'
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                        : u.status === 'SUSPENDED'
+                        ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                        : u.status === 'PENDING'
+                        ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                        : 'bg-slate-500/10 text-slate-400 border-slate-500/30';
+
+                    return (
+                      <div key={u.id} className="p-4 space-y-3 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-semibold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                              <span className="truncate">{u.firstName} {u.lastName}</span>
+                              {isTargetSuper && (
+                                <span className="px-1.5 py-0.5 text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 rounded">
+                                  SUPER
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-slate-400 truncate mt-0.5">{u.email}</p>
+                            {u.adminId && <p className="text-[11px] font-mono text-slate-500">{u.adminId}</p>}
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${statusColor}`}>
+                            {u.status}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-800/70">
+                          <button onClick={() => handleOpenDeepDive(u)} className="min-h-[38px] min-w-[38px] px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-800 text-sky-400"><Eye className="w-4 h-4" /><span>View</span></button>
+                          {isSuperAdmin && (
+                            <>
+                              <button onClick={() => handleOpenEditUser(u)} className="min-h-[38px] min-w-[38px] px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-800 text-indigo-400"><Edit className="w-4 h-4" /><span>Edit</span></button>
+                              <button onClick={() => handleOpenResetPassword(u)} className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg bg-slate-800 text-amber-400" title="Reset Password"><KeyRound className="w-4 h-4" /></button>
+                              <button onClick={() => handleReset2fa(u)} className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg bg-slate-800 text-cyan-400" title="Reset 2FA"><RotateCcw className="w-4 h-4" /></button>
+                              {u.id !== currentUser?.id && (
+                                <button onClick={() => handleDeleteUser(u)} className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg bg-rose-950/40 text-rose-400" title="Delete Admin"><Trash2 className="w-4 h-4" /></button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-sm text-slate-300">
                   <thead className="bg-slate-950/80 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800">
                     <tr>
@@ -1188,6 +1237,7 @@ export default function AdminManagementPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
 
             {/* Pagination Controls */}
@@ -2551,10 +2601,14 @@ export default function AdminManagementPage() {
       )}
 
       {/* Mail Admin Modal */}
-      <MailAdminModal
-        isOpen={isMailAdminModalOpen}
-        onClose={() => setIsMailAdminModalOpen(false)}
-      />
+      {isMailAdminModalOpen && (
+        <React.Suspense fallback={null}>
+          <MailAdminModal
+            isOpen={isMailAdminModalOpen}
+            onClose={() => setIsMailAdminModalOpen(false)}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }

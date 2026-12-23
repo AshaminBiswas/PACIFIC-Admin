@@ -1249,7 +1249,34 @@ export default function CompanySettingsPage() {
               <p className="text-xs">No audit logs recorded yet.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              <div className="md:hidden space-y-2.5">
+                {auditLogs.map((log) => (
+                  <div key={log.id} className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          log.action === 'CREATE'
+                            ? 'bg-[#7FB706]/20 text-[#7FB706]'
+                            : log.action === 'UPDATE'
+                            ? 'bg-blue-500/20 text-blue-400'
+                            : 'bg-red-500/20 text-red-400'
+                        }`}
+                      >
+                        {log.action}
+                      </span>
+                      <span className="text-[11px] text-gray-400">{new Date(log.timestamp).toLocaleString()}</span>
+                    </div>
+                    <p className="text-white font-semibold uppercase tracking-wider text-[11px]">
+                      {log.module} · <span className="text-gray-300 font-normal normal-case">{log.entityType}</span>
+                    </p>
+                    <p className="text-[11px] text-gray-400 truncate">
+                      {log.user ? `${log.user.firstName} (${log.user.email})` : 'System Admin'} · IP {log.ipAddress || '127.0.0.1'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-white/10 text-gray-400">
@@ -1293,6 +1320,7 @@ export default function CompanySettingsPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       )}

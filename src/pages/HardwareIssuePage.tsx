@@ -1107,7 +1107,7 @@ export default function HardwareIssuePage() {
           }}
           primaryDetailUrl={
             selectedIssueForTimeline.order?.id
-              ? `/admin/dashboard/sales-orders/${selectedIssueForTimeline.order.id}`
+              ? '/admin/dashboard/invoices'
               : undefined
           }
         />

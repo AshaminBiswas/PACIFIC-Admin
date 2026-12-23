@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import {
   Plus,
   Pencil,
@@ -82,12 +81,7 @@ function FAQForm({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      className="bg-[#0a0a1a] border border-white/10 rounded-2xl p-6 space-y-5"
-    >
+    <div className="bg-[#0a0a1a] border border-white/10 rounded-2xl p-6 space-y-5 transition-all duration-200">
       <h3 className="text-lg font-bold text-white">{initial ? "Edit FAQ" : "Add New FAQ"}</h3>
 
       {/* Question */}
@@ -178,7 +172,7 @@ function FAQForm({
           Cancel
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -204,14 +198,7 @@ function FAQRow({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.25 }}
-      className="bg-[#0a0a1a] border border-white/8 rounded-xl overflow-hidden"
-    >
+    <div className="bg-[#0a0a1a] border border-white/8 rounded-xl overflow-hidden transition-all duration-200">
       <div className="flex items-start gap-3 p-4">
         {/* Order badge */}
         <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#7FB706]/15 border border-[#7FB706]/30 text-[#7FB706] text-xs font-bold flex items-center justify-center mt-0.5">
@@ -267,22 +254,14 @@ function FAQRow({
       </div>
 
       {/* Expandable preview */}
-      <AnimatePresence>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            style={{ overflow: "hidden" }}
-          >
-            <p className="px-4 pb-4 pl-[3.25rem] text-gray-400 text-xs leading-relaxed border-t border-white/5 pt-3">
-              {faq.answer}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      {expanded && (
+        <div className="overflow-hidden transition-all duration-200">
+          <p className="px-4 pb-4 pl-[3.25rem] text-gray-400 text-xs leading-relaxed border-t border-white/5 pt-3">
+            {faq.answer}
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -458,116 +437,94 @@ export default function AdminFAQ() {
       </div>
 
       {/* Add Form */}
-      <AnimatePresence>
-        {showAdd && (
-          <FAQForm
-            existingCategories={categories}
-            onSave={handleAdd}
-            onCancel={() => setShowAdd(false)}
-          />
-        )}
-      </AnimatePresence>
+      {showAdd && (
+        <FAQForm
+          existingCategories={categories}
+          onSave={handleAdd}
+          onCancel={() => setShowAdd(false)}
+        />
+      )}
 
       {/* FAQ List */}
       <div className="space-y-3">
-        <AnimatePresence mode="popLayout">
-          {faqs
-            .slice()
-            .sort((a, b) => a.sort_order - b.sort_order)
-            .map((faq, index) =>
-              editingId === faq.id ? (
-                <motion.div
-                  key={`edit-${faq.id}`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <FAQForm
-                    initial={faq}
-                    existingCategories={categories}
-                    onSave={(data) => handleUpdate(faq.id, data)}
-                    onCancel={() => setEditingId(null)}
-                  />
-                </motion.div>
-              ) : (
-                <FAQRow
-                  key={faq.id}
-                  faq={faq}
-                  index={index}
-                  total={faqs.length}
-                  onEdit={() => { setEditingId(faq.id); setShowAdd(false); }}
-                  onDelete={() => handleDelete(faq.id)}
-                  onMoveUp={() => moveUp(index)}
-                  onMoveDown={() => moveDown(index)}
+        {faqs
+          .slice()
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((faq, index) =>
+            editingId === faq.id ? (
+              <div key={`edit-${faq.id}`} className="transition-opacity duration-200">
+                <FAQForm
+                  initial={faq}
+                  existingCategories={categories}
+                  onSave={(data) => handleUpdate(faq.id, data)}
+                  onCancel={() => setEditingId(null)}
                 />
-              )
-            )}
-        </AnimatePresence>
+              </div>
+            ) : (
+              <FAQRow
+                key={faq.id}
+                faq={faq}
+                index={index}
+                total={faqs.length}
+                onEdit={() => { setEditingId(faq.id); setShowAdd(false); }}
+                onDelete={() => handleDelete(faq.id)}
+                onMoveUp={() => moveUp(index)}
+                onMoveDown={() => moveDown(index)}
+              />
+            )
+          )}
       </div>
 
       {/* Confirm Reset Modal */}
-      <AnimatePresence>
-        {confirmReset && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-            onClick={() => setConfirmReset(false)}
+      {confirmReset && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          onClick={() => setConfirmReset(false)}
+        >
+          <div
+            className="bg-[#0a0a1a] border border-white/10 rounded-2xl p-6 max-w-sm w-full animate-fade-in"
+            onClick={(e) => e.stopPropagation()}
           >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-[#0a0a1a] border border-white/10 rounded-2xl p-6 max-w-sm w-full"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-full bg-amber-500/15 flex items-center justify-center">
-                  <AlertTriangle className="w-5 h-5 text-amber-400" />
-                </div>
-                <div>
-                  <h3 className="text-white font-semibold">Reset FAQs?</h3>
-                  <p className="text-gray-400 text-sm">This will discard all your changes.</p>
-                </div>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-amber-500/15 flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-amber-400" />
               </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={handleReset}
-                  className="flex-1 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-semibold transition-colors"
-                >
-                  Yes, Reset
-                </button>
-                <button
-                  onClick={() => setConfirmReset(false)}
-                  className="flex-1 py-2.5 border border-white/10 text-gray-400 hover:text-white rounded-xl text-sm font-medium transition-colors"
-                >
-                  Cancel
-                </button>
+              <div>
+                <h3 className="text-white font-semibold">Reset FAQs?</h3>
+                <p className="text-gray-400 text-sm">This will discard all your changes.</p>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={handleReset}
+                className="flex-1 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-semibold transition-colors"
+              >
+                Yes, Reset
+              </button>
+              <button
+                onClick={() => setConfirmReset(false)}
+                className="flex-1 py-2.5 border border-white/10 text-gray-400 hover:text-white rounded-xl text-sm font-medium transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.95 }}
-            className={`fixed bottom-6 right-6 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl text-sm font-medium z-50 ${
-              toast.type === "success"
-                ? "bg-[#7FB706] text-white"
-                : "bg-red-500 text-white"
-            }`}
-          >
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-            {toast.msg}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {toast && (
+        <div
+          className={`fixed bottom-6 right-6 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl text-sm font-medium z-50 transition-all duration-200 ${
+            toast.type === "success"
+              ? "bg-[#7FB706] text-white"
+              : "bg-red-500 text-white"
+          }`}
+        >
+          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+          {toast.msg}
+        </div>
+      )}
     </div>
   );
 }
