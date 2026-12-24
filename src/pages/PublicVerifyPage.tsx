@@ -315,7 +315,9 @@ export default function PublicVerifyPage() {
                             )}
                           </td>
                           <td className="py-2.5 px-3 text-[11px] text-gray-400">
-                            <div>{item.boardType || 'Standard'} {item.boardThickness ? `(${item.boardThickness})` : ''}</div>
+                            {(item.boardType || item.boardThickness) && (
+                              <div>{[item.boardType, item.boardThickness ? `(${item.boardThickness})` : ''].filter(Boolean).join(' ')}</div>
+                            )}
                             {item.cubicleSize && <div className="text-[10px] text-gray-500">{item.cubicleSize}</div>}
                           </td>
                           <td className="py-2.5 px-3 text-right font-medium text-white">{item.quantity} {item.unit || 'NOS'}</td>

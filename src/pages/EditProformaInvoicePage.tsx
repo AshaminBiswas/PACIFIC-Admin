@@ -401,10 +401,16 @@ export default function EditProformaInvoicePage() {
                 parsedItemType = v;
               } else if (k === 'category') {
                 parsedSysCat = v;
+              } else if (k.includes('thick')) {
+                if (!boardThickness) boardThickness = v;
               } else if (k.includes('board')) {
                 const bTokens = v.split(' ');
-                if (!boardType && bTokens[0]) boardType = bTokens[0];
-                if (!boardThickness && bTokens[1]) boardThickness = bTokens.slice(1).join(' ');
+                if (bTokens.length === 1 && /^\d+(\.\d+)?\s*mm$/i.test(bTokens[0])) {
+                  if (!boardThickness) boardThickness = bTokens[0];
+                } else {
+                  if (!boardType && bTokens[0]) boardType = bTokens[0];
+                  if (!boardThickness && bTokens[1]) boardThickness = bTokens.slice(1).join(' ');
+                }
               } else if (k.includes('color') && !boardColor) {
                 boardColor = v;
               } else if (k.includes('size') && !cubicleSize) {
@@ -518,7 +524,7 @@ export default function EditProformaInvoicePage() {
               unit: it.unit || 'SQFT',
               rate: Number(it.rate) || 0,
               gstRate: Number(it.gstRate ?? 18),
-              boardType: boardType || 'HPL',
+              boardType: boardType || '',
               boardThickness: boardThickness || '12mm',
               boardColor: boardColor || '',
               cubicleSize: cubicleSize || '1220mm × 2440mm (4ft × 8ft)',
@@ -603,7 +609,7 @@ export default function EditProformaInvoicePage() {
             unit: (sysCat === 'locker' && it.unit && /^\d+$/.test(String(it.unit).trim())) ? String(it.unit).trim() : (it.unit || (sysCat === 'locker' ? '4' : 'NOS')),
             rate: Number(it.rate) || 0,
             gstRate: Number(it.gstRate ?? 18),
-            boardType: boardType || (hasExplicitModel ? defaultDims?.boardType : '') || 'HPL',
+            boardType: boardType || (hasExplicitModel ? defaultDims?.boardType : '') || '',
             boardThickness: boardThickness || (hasExplicitModel ? defaultDims?.boardThickness : '') || '12mm',
             boardColor: boardColor || '',
             cubicleSize: cubicleSize || (hasExplicitModel ? defaultDims?.cubicleSize : '') || '1000mm W × 1500mm D',
@@ -858,7 +864,7 @@ export default function EditProformaInvoicePage() {
         unit: existingUmp?.unit || 'NOS',
         rate: currentRate,
         gstRate: 18,
-        boardType: dims.boardType || 'HPL',
+        boardType: dims.boardType || '',
         boardThickness: dims.boardThickness || '12mm Solid Compact Phenolic Laminate',
         boardColor: existingUmp?.boardColor || '',
         cubicleSize: dims.cubicleSize || '450mm W × 900mm H',
@@ -968,7 +974,7 @@ export default function EditProformaInvoicePage() {
         unit: currentUnit,
         rate: currentRate,
         gstRate: 18,
-        boardType: dims.boardType || 'HPL',
+        boardType: dims.boardType || '',
         boardThickness: dims.boardThickness || '9mm Solid Compact Phenolic Laminate',
         boardColor: existingLocker?.boardColor || '',
         cubicleSize: dims.cubicleSize || `${dims.width || '300mm'} W × ${dims.depth || '450mm'} D × ${dims.overallHeight || '1800mm'} H`,
@@ -1060,7 +1066,7 @@ export default function EditProformaInvoicePage() {
         quantity: 1,
         rate: 18500,
         gstRate: 18,
-        boardType: 'HPL',
+        boardType: '',
         boardThickness: '12mm',
         boardColor: '',
         cubicleSize: '1000mm W × 1500mm D',
@@ -1127,7 +1133,7 @@ export default function EditProformaInvoicePage() {
         unit: 'NOS',
         rate: 18500,
         gstRate: 18,
-        boardType: 'HPL',
+        boardType: '',
         boardThickness: '12mm',
         boardColor: '',
         cubicleSize: '1000mm W × 1500mm D',
@@ -2546,12 +2552,13 @@ export default function EditProformaInvoicePage() {
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
-                        <label className={labelCls}>Board Type *</label>
+                        <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                         <select
-                          value={item.boardType || 'HPL'}
+                          value={item.boardType || ''}
                           onChange={(e) => handleItemChange(idx, 'boardType', e.target.value)}
                           className={inputCls}
                         >
+                          <option value="">-- Skip (Empty) --</option>
                           <option value="HPL">HPL (Compact Laminate)</option>
                           <option value="HDF">HDF (High Density Board)</option>
                           <option value="WOODEN">Wooden Core Panel</option>
@@ -2756,12 +2763,13 @@ export default function EditProformaInvoicePage() {
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
-                        <label className={labelCls}>Board Type *</label>
+                        <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                         <select
-                          value={item.boardType || 'HPL'}
+                          value={item.boardType || ''}
                           onChange={(e) => handleItemChange(idx, 'boardType', e.target.value)}
                           className={inputCls}
                         >
+                          <option value="">-- Skip (Empty) --</option>
                           <option value="HPL">HPL (Compact Laminate)</option>
                           <option value="HDF">HDF (High Density Board)</option>
                           <option value="WOODEN">Wooden Core Panel</option>
@@ -3360,12 +3368,13 @@ export default function EditProformaInvoicePage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div>
-                          <label className={labelCls}>Board Type *</label>
+                          <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                           <select
-                            value={primaryCubicleItem.boardType || 'HPL'}
+                            value={primaryCubicleItem.boardType || ''}
                             onChange={(e) => handleItemChange(primaryCubicleIdx, 'boardType', e.target.value)}
                             className={inputCls}
                           >
+                            <option value="">-- Skip (Empty) --</option>
                             <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                             <option value="HDF">HDF (High Density Fibreboard)</option>
                           </select>
@@ -3556,12 +3565,13 @@ export default function EditProformaInvoicePage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type *</label>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                             <select
-                              value={umpItem.boardType || 'HPL'}
+                              value={umpItem.boardType || ''}
                               onChange={(e) => handleUmpFieldChange('boardType', e.target.value)}
                               className={inputCls}
                             >
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>
@@ -3752,12 +3762,13 @@ export default function EditProformaInvoicePage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type *</label>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                             <select
-                              value={lockerItem.boardType || 'HPL'}
+                              value={lockerItem.boardType || ''}
                               onChange={(e) => handleLockerFieldChange('boardType', e.target.value)}
                               className={inputCls}
                             >
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>
@@ -3981,12 +3992,13 @@ export default function EditProformaInvoicePage() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type</label>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                             <select
-                              value={item.boardType || 'HPL'}
+                              value={item.boardType || ''}
                               onChange={(e) => handleItemChange(realIdx, 'boardType', e.target.value)}
                               className={inputCls}
                             >
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>

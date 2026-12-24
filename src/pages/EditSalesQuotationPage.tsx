@@ -372,7 +372,7 @@ export default function EditSalesQuotationPage() {
               unit: unitVal || defaultUnit,
               quantity: Number(it.quantity) || 1,
               rate: Number(it.rate ?? it.unitPrice) || 0,
-              boardType: isHw ? '' : (it.boardType || specs.boardType || 'HPL'),
+              boardType: isHw ? '' : (it.boardType || specs.boardType || ''),
               cubicleSize: it.cubicleSize || (isHw ? '' : (specs.width && specs.depth ? `${specs.width} × ${specs.depth}` : '')),
               boardColor: isHw ? '' : (it.boardColor || specs.boardColor || specs.colorFinish || ''),
               boardThickness: isHw ? '' : (it.boardThickness || specs.boardThickness || ''),
@@ -579,7 +579,9 @@ export default function EditSalesQuotationPage() {
 
   const handleItemChange = (idx: number, field: keyof EditItem, value: string | number) => {
     const updated = [...form.items];
-    (updated[idx] as any)[field] = value;
+    updated[idx] = field === 'boardType'
+      ? { ...updated[idx], boardType: String(value), boardMaterial: String(value) }
+      : { ...updated[idx], [field]: value };
     setForm((f) => ({ ...f, items: updated }));
   };
 
@@ -600,7 +602,7 @@ export default function EditSalesQuotationPage() {
             unit: 'NOS',
             quantity: 1,
             rate: 18500,
-            boardType: 'HPL',
+            boardType: '',
             cubicleSize: '1000mm W × 1500mm D',
             boardColor: '',
             boardThickness: '12mm',
@@ -707,7 +709,7 @@ export default function EditSalesQuotationPage() {
             unit: 'NOS',
             quantity: 1,
             rate: 15000,
-            boardType: 'HPL',
+            boardType: '',
             cubicleSize: 'Custom Dimensions as per site drawing',
             hardwarePackage: 'Heavy-Duty Hardware Fittings',
           },
@@ -728,7 +730,7 @@ export default function EditSalesQuotationPage() {
             unit: 'NOS',
             quantity: 1,
             rate: 5500,
-            boardType: 'HPL',
+            boardType: '',
             cubicleSize: '450mm W × 900mm H',
             boardColor: '',
             boardThickness: '12mm',
@@ -753,7 +755,7 @@ export default function EditSalesQuotationPage() {
             unit: '4',
             quantity: 1,
             rate: 2500,
-            boardType: 'HPL',
+            boardType: '',
             cubicleSize: '300mm W × 450mm D × 1800mm H',
             boardColor: '',
             boardThickness: '12mm',
@@ -919,7 +921,7 @@ export default function EditSalesQuotationPage() {
           quantity: currentQty,
           unit: existingUmp?.unit || 'NOS',
           rate: currentRate,
-          boardType: existingUmp?.boardType || 'HPL',
+          boardType: existingUmp?.boardType || '',
           boardThickness: existingUmp?.boardThickness || '12mm',
           boardColor: existingUmp?.boardColor || '',
           cubicleSize: existingUmp?.cubicleSize || '450mm W × 900mm H',
@@ -947,7 +949,7 @@ export default function EditSalesQuotationPage() {
         quantity: existingUmp ? Number(existingUmp.quantity) || 1 : 1,
         unit: existingUmp?.unit || 'NOS',
         rate: existingUmp && existingUmp.rate > 0 ? existingUmp.rate : 5500,
-        boardType: dims.boardType || 'HPL',
+        boardType: dims.boardType || '',
         boardThickness: dims.boardThickness || '12mm Solid Compact Phenolic Laminate',
         boardColor: existingUmp?.boardColor || '',
         cubicleSize: dims.cubicleSize || '450mm W × 900mm H',
@@ -982,7 +984,9 @@ export default function EditSalesQuotationPage() {
       const idx = f.items.findIndex((it) => it.systemCategory === 'ump' || (it.description && (it.description.toLowerCase().includes('urinal') || it.description.toLowerCase().includes('ump'))));
       if (idx === -1) return f;
       const nextItems = [...f.items];
-      nextItems[idx] = { ...nextItems[idx], [field]: val };
+      nextItems[idx] = field === 'boardType'
+        ? { ...nextItems[idx], boardType: val, boardMaterial: val }
+        : { ...nextItems[idx], [field]: val };
       return { ...f, items: nextItems };
     });
   };
@@ -1022,7 +1026,7 @@ export default function EditSalesQuotationPage() {
           quantity: currentQty,
           unit: existingLocker?.unit || 'NOS',
           rate: currentRate,
-          boardType: existingLocker?.boardType || 'HPL',
+          boardType: existingLocker?.boardType || '',
           boardThickness: existingLocker?.boardThickness || '9mm',
           boardColor: existingLocker?.boardColor || '',
           cubicleSize: existingLocker?.cubicleSize || '300mm W × 450mm D × 600mm H',
@@ -1055,7 +1059,7 @@ export default function EditSalesQuotationPage() {
         quantity: currentQty,
         unit: currentUnit,
         rate: currentRate,
-        boardType: dims.boardType || 'HPL',
+        boardType: dims.boardType || '',
         boardThickness: dims.boardThickness || '9mm Solid Compact Phenolic Laminate',
         boardColor: existingLocker?.boardColor || '',
         cubicleSize: dims.cubicleSize || `${dims.width || '300mm'} W × ${dims.depth || '450mm'} D × ${dims.overallHeight || '1800mm'} H`,
@@ -1090,7 +1094,9 @@ export default function EditSalesQuotationPage() {
       const idx = f.items.findIndex((it) => it.systemCategory === 'locker' || (it.description && it.description.toLowerCase().includes('locker')));
       if (idx === -1) return f;
       const nextItems = [...f.items];
-      nextItems[idx] = { ...nextItems[idx], [field]: val };
+      nextItems[idx] = field === 'boardType'
+        ? { ...nextItems[idx], boardType: val, boardMaterial: val }
+        : { ...nextItems[idx], [field]: val };
       return { ...f, items: nextItems };
     });
   };
@@ -1140,7 +1146,7 @@ export default function EditSalesQuotationPage() {
       unit: 'NOS',
       quantity: 1,
       rate: 18500,
-      boardType: 'HPL',
+      boardType: '',
       cubicleSize: '1000mm W × 1500mm D',
       boardColor: '',
       boardThickness: '12mm',
@@ -1165,7 +1171,7 @@ export default function EditSalesQuotationPage() {
           unit: 'NOS',
           quantity: 1,
           rate: 0,
-          boardType: 'HPL',
+          boardType: '',
           cubicleSize: '1000mm W × 1500mm D',
           boardColor: '',
           boardThickness: '12mm',
@@ -1192,7 +1198,7 @@ export default function EditSalesQuotationPage() {
           unit: 'NOS',
           quantity: 1,
           rate: 0,
-          boardType: 'HPL',
+          boardType: '',
           cubicleSize: '1000mm W × 1500mm D',
           boardColor: '',
           boardThickness: '12mm',
@@ -1387,7 +1393,7 @@ export default function EditSalesQuotationPage() {
             quantity: qty,
             rate: rate,
             amount: amount,
-            boardType: isHw ? undefined : (it.boardType || 'HPL'),
+            boardType: isHw ? undefined : (it.boardType?.trim() || null),
             cubicleSize: it.cubicleSize?.trim() || undefined,
             boardColor: isHw ? undefined : it.boardColor || undefined,
             boardThickness: isHw ? undefined : it.boardThickness || undefined,
@@ -1405,8 +1411,8 @@ export default function EditSalesQuotationPage() {
               isCustom: isHw ? false : Boolean(it.isCustom || it.modelId === 'CUSTOM' || it.systemCategory === 'custom'),
               hardwarePackage: it.hardwarePackage || it.hardwareType || undefined,
               hardwareType: it.hardwareType || it.hardwarePackage || undefined,
-              boardType: isHw ? undefined : (it.boardType || it.boardMaterial || 'HPL'),
-              boardMaterial: isHw ? undefined : (it.boardMaterial || it.boardType || undefined),
+              boardType: isHw ? undefined : (it.boardType?.trim() || null),
+              boardMaterial: isHw ? undefined : (it.boardType?.trim() || null),
               colorFinish: isHw ? undefined : (it.colorFinish || it.boardColor || undefined),
               boardColor: isHw ? undefined : (it.boardColor || it.colorFinish || undefined),
               width: isHw ? undefined : (it.width || undefined),
@@ -2611,12 +2617,13 @@ export default function EditSalesQuotationPage() {
                         </div>
 
                         <div className="sm:col-span-2 space-y-1">
-                          <label className={labelCls}>Board Type *</label>
+                          <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                           <select
-                            value={item.boardType || 'HPL'}
+                            value={item.boardType || ''}
                             onChange={(e) => handleItemChange(idx, 'boardType', e.target.value)}
                             className={inputCls}
                           >
+                            <option value="">-- Skip (Empty) --</option>
                             <option value="HPL">HPL (Compact Laminate)</option>
                             <option value="HDF">HDF (High Density Board)</option>
                             <option value="WOODEN">Wooden Core Panel</option>
@@ -2785,12 +2792,13 @@ export default function EditSalesQuotationPage() {
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
-                        <label className={labelCls}>Board Type *</label>
+                        <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                         <select
-                          value={item.boardType || 'HPL'}
+                          value={item.boardType || ''}
                           onChange={(e) => handleItemChange(idx, 'boardType', e.target.value)}
                           className={inputCls}
                         >
+                          <option value="">-- Skip (Empty) --</option>
                           <option value="HPL">HPL (Compact Laminate)</option>
                           <option value="HDF">HDF (High Density Board)</option>
                           <option value="WOODEN">Wooden Core Panel</option>
@@ -3358,8 +3366,9 @@ export default function EditSalesQuotationPage() {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div>
-                          <label className={labelCls}>Board Type *</label>
-                          <select value={primaryCubicleItem.boardType || 'HPL'} onChange={(e) => handleItemChange(primaryCubicleIdx, 'boardType', e.target.value)} className={inputCls}>
+                          <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
+                          <select value={primaryCubicleItem.boardType || ''} onChange={(e) => handleItemChange(primaryCubicleIdx, 'boardType', e.target.value)} className={inputCls}>
+                            <option value="">-- Skip (Empty) --</option>
                             <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                             <option value="HDF">HDF (High Density Fibreboard)</option>
                           </select>
@@ -3481,8 +3490,9 @@ export default function EditSalesQuotationPage() {
                         <span className="text-xs font-bold text-white flex items-center gap-1.5 mb-3"><span>⚙️</span> Urinal Partition Specifications</span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type *</label>
-                            <select value={umpItem.boardType || 'HPL'} onChange={(e) => handleUmpFieldChange('boardType', e.target.value)} className={inputCls}>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
+                            <select value={umpItem.boardType || ''} onChange={(e) => handleUmpFieldChange('boardType', e.target.value)} className={inputCls}>
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>
@@ -3602,8 +3612,9 @@ export default function EditSalesQuotationPage() {
                         <span className="text-xs font-bold text-white flex items-center gap-1.5 mb-3"><span>⚙️</span> Locker Technical Specifications</span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type *</label>
-                            <select value={lockerItem.boardType || 'HPL'} onChange={(e) => handleLockerFieldChange('boardType', e.target.value)} className={inputCls}>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
+                            <select value={lockerItem.boardType || ''} onChange={(e) => handleLockerFieldChange('boardType', e.target.value)} className={inputCls}>
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>
@@ -3773,12 +3784,13 @@ export default function EditSalesQuotationPage() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type *</label>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                             <select
-                              value={item.boardType || 'HPL'}
+                              value={item.boardType || ''}
                               onChange={(e) => handleItemChange(realIdx, 'boardType', e.target.value)}
                               className={inputCls}
                             >
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>

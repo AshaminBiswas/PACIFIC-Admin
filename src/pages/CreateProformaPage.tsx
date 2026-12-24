@@ -149,8 +149,8 @@ export function enrichPiItemForSubmission(it: CreateItem) {
     const checkVal = (modelTitle || baseDesc).trim();
     if (/^(\d+\s*mm)$/i.test(checkVal) || (!modelTitle && !baseDesc)) {
       const thick = it.boardThickness || checkVal || '12mm';
-      const bType = it.boardType || 'HPL';
-      baseDesc = `${thick} ${bType} Compact Laminate Restroom Partition Board`;
+      const bType = it.boardType?.trim() ? `${it.boardType.trim()} ` : '';
+      baseDesc = `${thick} ${bType}Compact Laminate Restroom Partition Board`;
       modelTitle = '';
     }
   }
@@ -200,8 +200,11 @@ export function enrichPiItemForSubmission(it: CreateItem) {
   if (it.make && it.make !== 'Pacific') {
     specParts.push(`Make: ${it.make}`);
   }
-  if (it.boardType || it.boardThickness) {
-    specParts.push(`Board: ${[it.boardType, it.boardThickness].filter(Boolean).join(' ')}`);
+  if (it.boardType && it.boardType.trim()) {
+    specParts.push(`Board: ${it.boardType.trim()}`);
+  }
+  if (it.boardThickness && it.boardThickness.trim()) {
+    specParts.push(`Thickness: ${it.boardThickness.trim()}`);
   }
   if (it.boardColor && it.boardColor.toLowerCase() !== 'not confirmed') {
     specParts.push(`Color: ${it.boardColor}`);
@@ -254,7 +257,7 @@ export function enrichPiItemForSubmission(it: CreateItem) {
     amount: amount,
     taxableAmount: amount,
     gstRate: Number(it.gstRate || 18),
-    boardType: it.boardType || undefined,
+    boardType: it.boardType?.trim() || undefined,
     boardThickness: it.boardThickness || undefined,
     boardColor: it.boardColor || undefined,
     cubicleSize: it.cubicleSize?.trim() || undefined,
@@ -678,7 +681,7 @@ export default function CreateProformaPage() {
             unit: it.unit || 'SQFT',
             rate: Number(it.rate ?? it.unitPrice ?? 0),
             gstRate: Number(it.gstRate || q.gstRate || 18),
-            boardType: it.boardType || 'HPL',
+            boardType: it.boardType || '',
             boardThickness: it.boardThickness || '12mm',
             boardColor: it.boardColor || '',
             cubicleSize: it.cubicleSize || '1220mm × 2440mm (4ft × 8ft)',
@@ -721,7 +724,7 @@ export default function CreateProformaPage() {
             unit: it.unit || 'NOS',
             rate: Number(it.rate ?? it.unitPrice ?? 0),
             gstRate: Number(it.gstRate || q.gstRate || 18),
-            boardType: it.boardType || dims.boardType || 'HPL',
+            boardType: it.boardType || dims.boardType || '',
             boardThickness: it.boardThickness || dims.boardThickness || '12mm',
             boardColor: it.boardColor || '',
             cubicleSize: it.cubicleSize || dims.cubicleSize,
@@ -743,7 +746,7 @@ export default function CreateProformaPage() {
             unit: it.unit || 'NOS',
             rate: Number(it.rate ?? it.unitPrice ?? 0),
             gstRate: Number(it.gstRate || q.gstRate || 18),
-            boardType: it.boardType || 'HPL',
+            boardType: it.boardType || '',
             boardThickness: it.boardThickness || '12mm',
             boardColor: it.boardColor || '',
             cubicleSize: it.cubicleSize || '1000mm W × 1500mm D',
@@ -940,7 +943,7 @@ export default function CreateProformaPage() {
         unit: existingUmp?.unit || 'NOS',
         rate: currentRate,
         gstRate: 18,
-        boardType: dims.boardType || 'HPL',
+        boardType: dims.boardType || '',
         boardThickness: dims.boardThickness || '12mm Solid Compact Phenolic Laminate',
         boardColor: existingUmp?.boardColor || '',
         cubicleSize: dims.cubicleSize || '450mm W × 900mm H',
@@ -1055,7 +1058,7 @@ export default function CreateProformaPage() {
         unit: currentUnit,
         rate: currentRate,
         gstRate: 18,
-        boardType: dims.boardType || 'HPL',
+        boardType: dims.boardType || '',
         boardThickness: dims.boardThickness || '9mm Solid Compact Phenolic Laminate',
         boardColor: existingLocker?.boardColor || '',
         cubicleSize: dims.cubicleSize || `${dims.width || '300mm'} W × ${dims.depth || '450mm'} D × ${dims.overallHeight || '1800mm'} H`,
@@ -1269,7 +1272,7 @@ export default function CreateProformaPage() {
               quantity: 1,
               rate: 18500,
               gstRate: 18,
-              boardType: 'HPL',
+              boardType: '',
               boardThickness: '12mm',
               boardColor: '',
               cubicleSize: '1000mm W × 1500mm D',
@@ -1298,7 +1301,7 @@ export default function CreateProformaPage() {
           quantity: 1,
           rate: 18500,
           gstRate: 18,
-          boardType: 'HPL',
+          boardType: '',
           boardThickness: '12mm',
           boardColor: '',
           cubicleSize: '1000mm W × 1500mm D',
@@ -1393,7 +1396,7 @@ export default function CreateProformaPage() {
       unit: 'NOS',
       rate: 18500,
       gstRate: 18,
-      boardType: 'HPL',
+      boardType: '',
       boardThickness: '12mm',
       boardColor: '',
       cubicleSize: '1000mm W × 1500mm D',
@@ -2832,12 +2835,13 @@ export default function CreateProformaPage() {
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
-                        <label className={labelCls}>Board Type *</label>
+                        <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                         <select
-                          value={item.boardType || 'HPL'}
+                          value={item.boardType || ''}
                           onChange={(e) => handleItemChange(idx, 'boardType', e.target.value)}
                           className={inputCls}
                         >
+                          <option value="">-- Skip (Empty) --</option>
                           <option value="HPL">HPL (Compact Laminate)</option>
                           <option value="HDF">HDF (High Density Board)</option>
                           <option value="WOODEN">Wooden Core Panel</option>
@@ -3035,12 +3039,13 @@ export default function CreateProformaPage() {
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
-                        <label className={labelCls}>Board Type *</label>
+                        <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                         <select
-                          value={item.boardType || 'HPL'}
+                          value={item.boardType || ''}
                           onChange={(e) => handleItemChange(idx, 'boardType', e.target.value)}
                           className={inputCls}
                         >
+                          <option value="">-- Skip (Empty) --</option>
                           <option value="HPL">HPL (Compact Laminate)</option>
                           <option value="HDF">HDF (High Density Board)</option>
                           <option value="WOODEN">Wooden Core Panel</option>
@@ -3648,12 +3653,13 @@ export default function CreateProformaPage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div>
-                          <label className={labelCls}>Board Type *</label>
+                          <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                           <select
-                            value={primaryCubicleItem.boardType || 'HPL'}
+                            value={primaryCubicleItem.boardType || ''}
                             onChange={(e) => handleItemChange(primaryCubicleIdx, 'boardType', e.target.value)}
                             className={inputCls}
                           >
+                            <option value="">-- Skip (Empty) --</option>
                             <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                             <option value="HDF">HDF (High Density Fibreboard)</option>
                           </select>
@@ -3844,12 +3850,13 @@ export default function CreateProformaPage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type *</label>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                             <select
-                              value={umpItem.boardType || 'HPL'}
+                              value={umpItem.boardType || ''}
                               onChange={(e) => handleUmpFieldChange('boardType', e.target.value)}
                               className={inputCls}
                             >
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>
@@ -4040,12 +4047,13 @@ export default function CreateProformaPage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type *</label>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                             <select
-                              value={lockerItem.boardType || 'HPL'}
+                              value={lockerItem.boardType || ''}
                               onChange={(e) => handleLockerFieldChange('boardType', e.target.value)}
                               className={inputCls}
                             >
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>
@@ -4269,12 +4277,13 @@ export default function CreateProformaPage() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div>
-                            <label className={labelCls}>Board Type</label>
+                            <label className={labelCls}>Board Type <span className="text-gray-500 font-normal">(Optional)</span></label>
                             <select
-                              value={item.boardType || 'HPL'}
+                              value={item.boardType || ''}
                               onChange={(e) => handleItemChange(realIdx, 'boardType', e.target.value)}
                               className={inputCls}
                             >
+                              <option value="">-- Skip (Empty) --</option>
                               <option value="HPL">HPL (High Pressure Compact Laminate)</option>
                               <option value="HDF">HDF (High Density Fibreboard)</option>
                             </select>
